@@ -119,15 +119,29 @@ async function snapshot(page, target, id) {
         );
       }
       const [a, b] = pixels;
-      let changed = 0;
-      for (let i = 0; i < a.length; i += 4)
-        if (
-          Math.abs(a[i] - b[i]) > 50 ||
-          Math.abs(a[i + 1] - b[i + 1]) > 50 ||
-          Math.abs(a[i + 2] - b[i + 2]) > 50
-        )
-          changed++;
-      return changed / (a.length / 4);
+      // De uitsnede kan bij subpixels één pixel eerder of later beginnen.
+      // Gebruik één verschuiving voor het hele beeld, nooit per element.
+      const { width, height } = canvas;
+      function difference(dx, dy) {
+        let changed = 0;
+        for (let y = Math.max(0, -dy); y < height - Math.max(0, dy); y++)
+          for (let x = Math.max(0, -dx); x < width - Math.max(0, dx); x++) {
+            const i = 4 * (y * width + x);
+            const j = i + 4 * (dy * width + dx);
+            if (
+              Math.abs(a[i] - b[j]) > 50 ||
+              Math.abs(a[i + 1] - b[j + 1]) > 50 ||
+              Math.abs(a[i + 2] - b[j + 2]) > 50
+            ) changed++;
+          }
+        return changed / ((width - Math.abs(dx)) * (height - Math.abs(dy)));
+      }
+      let best = difference(0, 0);
+      if (best >= 0.02)
+        for (const dy of [-1, 0, 1])
+          for (const dx of [-1, 0, 1])
+            best = Math.min(best, difference(dx, dy));
+      return best;
     },
     [readFileSync(path, "base64"), actual.toString("base64")],
   );
