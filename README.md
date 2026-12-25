@@ -71,3 +71,17 @@ Open de HTML lokaal in een browser en schuif van één naar tien toestellen. De 
 - De zeven voorstellen zijn Snuf (lange neus), Prik (slagtandjes), Snor (hangsnor), Dop (stompe snuit), Kroon (drie hoorntjes), Spikkel (sproetenwang) en Haak (scheve hoektand).
 - Elke hals begint horizontaal voor de toestelnaam. Voorbij het tekstvlak buigt hij in dezelfde volgorde naar een opening in de linkerflank. Zo kruisen de halzen elkaar niet. De openingen liggen bij tien koppen dichter bij elkaar; de romp, vier poten en staart komen één keer voor.
 - Houd in de app een vaste kop per toestel. Sluit bij vertrek de lege rij en herverdeel de halzen. Houd de rijen leesbaar op smalle schermen door horizontaal of verticaal scrollen toe te laten. Het aantal koppen geeft het aantal verbonden toestellen aan. De oren en ogen volgen afzonderlijk de microfoon en rekentaak.
+
+## Koppen 11–20
+
+![Tien nieuwe koppen, in twee rijen van vijf](heads/11-20/koppen.webp)
+
+De tabel volgt de schets van links naar rechts. Elk silhouet is beschikbaar als losse, statische SVG met transparante achtergrond en perkamentkleurige lijnen.
+
+| Bovenste rij | Onderste rij |
+| --- | --- |
+| 11 · [Krul](heads/11-20/krul.svg) — spiraalhoorn | 16 · [Flits](heads/11-20/flits.svg) — bliksemhoorn |
+| 12 · [Sik](heads/11-20/sik.svg) — puntig sikje | 17 · [Kieuw](heads/11-20/kieuw.svg) — waaiervin op de wang |
+| 13 · [Knop](heads/11-20/knop.svg) — bolle knopneus | 18 · [Punt](heads/11-20/punt.svg) — driehoekige neushoorn |
+| 14 · [Kam](heads/11-20/kam.svg) — golvende kuif | 19 · [Plooi](heads/11-20/plooi.svg) — dubbele kin met kuiltjes |
+| 15 · [Schep](heads/11-20/schep.svg) — diepe, lepelvormige onderkaak | 20 · [Lok](heads/11-20/lok.svg) — voorlok over de snuit |
