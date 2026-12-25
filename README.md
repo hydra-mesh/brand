@@ -18,7 +18,30 @@ Het logo is de **tweede kop van de Hydra**, die van de tafellaptop. Gebruik [de 
 
 ## Stijl en gedrag
 
-- Teken met eenvoudige, licht onregelmatige zwarte lijnen op warmwit. Gebruik handgeschreven letters voor het woordmerk en de titels, en een helder leeslettertype voor notities, bestandsnamen en bediening.
+- Teken met eenvoudige, licht onregelmatige perkamentkleurige lijnen op warm houtskool. Gebruik handgeschreven letters voor het woordmerk en de titels, en een helder leeslettertype voor notities, bestandsnamen en bediening.
 - Gebruik een mosgroene potloodstreep onder het actieve tabblad. Houd status ook herkenbaar via tekst of vorm.
 - Geef elk toestel een blijvend karakter, bijvoorbeeld de loshangende tong, de opvallende tand of de slaperige blik. Activiteit verandert de expressie: het oor spitst bij luisteren en de ogen kijken op bij denken. Laat deze gebaren onafhankelijk werken en respecteer verminderde beweging.
 - Bouw de tekst, navigatie, editor en schakelaars als interactieve elementen. Gebruik de schets als visuele referentie en geef de drakentekening ruimte om mee te groeien met het aantal toestellen.
+
+## Donkere brandkleuren
+
+De app gebruikt één donker thema. De eerdere schermschets blijft de referentie voor compositie en koppen. Gebruik in de app het [CSS-palet](assets/colors.css), ook voor de lijnkleur van het logo.
+
+| Rol | Kleur | Contrast op paneel |
+| --- | --- | --- |
+| Achtergrond | `#262421` | — |
+| Paneel en tekstveld | `#302D2A` | — |
+| Sessietekst en drakenlijnen | `#DDCFB9` | 8,93:1 |
+| Secundaire tekst | `#B6ABA0` | 6,07:1 |
+| Actief tabblad en luisterstatus | `#A6BC91` | 6,66:1 |
+
+## Beweging voor de SVG-uitwerking
+
+De GIF’s zijn herhalende bewegingsstudies. Behoud in de app de vaste kop van elk toestel. Animeer oor, ogen en kaak afzonderlijk zodat luisteren en denken tegelijk kunnen worden weergegeven. Houd tekstlabels zichtbaar. Toon bij verminderde beweging direct de bijbehorende stilstaande pose.
+
+| Toestand | Referentie | Gedrag in de app |
+| --- | --- | --- |
+| Luistert · goedgekeurd | [Luisteranimatie](motion/listening.gif) | Spits het oor eenmaal wanneer de microfoon aangaat, houd het gespitst en laat het zakken wanneer de microfoon uitgaat. |
+| Transcribeert · voorstel | [Transcriptieanimatie](motion/transcribing.gif) | Een kleine kaakbeweging bij het bevestigen van een tekstsegment. |
+| Denkt · voorstel | [Denkanimatie](motion/thinking.gif) | De pupillen kijken even omhoog wanneer het denkwerk begint. |
+| Stand-by · voorstel | [Rustanimatie](motion/standby.gif) | De oogleden zakken loom en rusten halfgesloten. |
