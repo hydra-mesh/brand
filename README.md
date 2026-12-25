@@ -41,7 +41,20 @@ De GIF’s zijn herhalende bewegingsstudies. Behoud in de app de vaste kop van e
 
 | Toestand | Referentie | Gedrag in de app |
 | --- | --- | --- |
-| Luistert · goedgekeurd | [Luisteranimatie](motion/listening.gif) | Spits het oor eenmaal wanneer de microfoon aangaat, houd het gespitst en laat het zakken wanneer de microfoon uitgaat. |
+| Luistert · goedgekeurd | [Luisteranimatie](motion/listening.gif) | Spits het oor eenmaal wanneer de microfoon begint te luisteren. Houd het rechtop zolang die luistert en leg het daarna plat langs de hals. |
 | Transcribeert · voorstel | [Transcriptieanimatie](motion/transcribing.gif) | Een kleine kaakbeweging bij het bevestigen van een tekstsegment. |
 | Denkt · voorstel | [Denkanimatie](motion/thinking.gif) | De pupillen kijken even omhoog wanneer het denkwerk begint. |
-| Stand-by · voorstel | [Rustanimatie](motion/standby.gif) | De oogleden zakken loom en rusten halfgesloten. |
+| Stand-by · voorstel | [Rustanimatie](motion/standby.gif) | De oogleden zakken loom bij het inslapen. Zonder actieve rekentaak blijven ze dicht. |
+
+### Oren en ogen werken onafhankelijk
+
+De oren tonen of de microfoon **daadwerkelijk luistert**. De ogen tonen of er een **actieve rekentaak** draait. Een toestel dat rekenkracht aanbiedt maar nog geen taak kreeg, slaapt. De hoorn is een vast onderdeel van de kop.
+
+| Microfoon | Rekentaak | Pose |
+| --- | --- | --- |
+| Uit | Geen | Oren plat, ogen dicht |
+| Luistert | Geen | Oren omhoog, ogen dicht |
+| Uit | Actief | Oren plat, ogen wakker |
+| Luistert | Actief | Oren omhoog, ogen wakker |
+
+[Bewegingsstudie: de slapende kop begint te luisteren](motion/sleep-listening.gif). In de app blijft de eindpose staan tot de microfoonstatus verandert.
