@@ -33,13 +33,21 @@ export async function loadSVG(id) {
   if (!text.startsWith("<svg")) throw Error("Ongeldige SVG");
   return text;
 }
+const pending = new WeakMap();
 export async function renderHead(host, id, state) {
+  if (!heads.includes(id)) throw new RangeError("Onbekende kop");
+  const request = Symbol();
+  pending.set(host, request);
   const svg = new DOMParser().parseFromString(
     await loadSVG(id),
     "image/svg+xml",
   ).documentElement;
+  if (svg.localName !== "svg" || svg.getAttribute("data-head") !== id)
+    throw Error("Onjuiste SVG voor " + id);
   svg.style.color = "var(--hydra-dragon, currentColor)";
   const update = ({ listening, computing }) => {
+    if (typeof listening !== "boolean" || typeof computing !== "boolean")
+      throw new TypeError("listening en computing moeten booleans zijn");
     svg.dataset.listening = String(listening);
     svg.dataset.computing = String(computing);
     svg.setAttribute(
@@ -52,6 +60,6 @@ export async function renderHead(host, id, state) {
     );
   };
   update(state);
-  host.replaceChildren(svg);
+  if (pending.get(host) === request) host.replaceChildren(svg);
   return update;
 }

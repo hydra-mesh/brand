@@ -1,3 +1,5 @@
+import { unzipSync } from "fflate";
+import { svgURL } from "../dist/index.js";
 import { execSync } from "node:child_process";
 import { createServer } from "node:http";
 import { readFileSync, existsSync, cpSync } from "node:fs";
@@ -6,6 +8,9 @@ import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { heads, tokens } from "../dist/index.js";
 const live = process.argv[2];
+const { version } = JSON.parse(readFileSync("package.json"));
+const bundle = "hydra-mesh-brand-" + version;
+assert.throws(() => svgURL("../unknown"), RangeError);
 const server = createServer((req, res) => {
   const file = resolve(
     "_site",
@@ -33,7 +38,7 @@ const server = createServer((req, res) => {
 });
 if (!live) {
   execSync(
-    "npm pack --silent && npm install --prefix consumer --force --no-package-lock --no-audit --ignore-scripts && npm run build --prefix consumer",
+    `npm install --prefix consumer --no-save --no-package-lock --no-audit --ignore-scripts ./_site/brand/${bundle}.tgz && npm run build --prefix consumer`,
     { stdio: "inherit" },
   );
   cpSync("consumer/dist", "_site/consumer", { recursive: true });
@@ -91,7 +96,7 @@ try {
         await Promise.all([...document.fonts].map((f) => f.load()));
         return document.fonts.size;
       }),
-      4,
+      3,
     );
     for (const [key, value] of Object.entries(tokens)) {
       if (key.startsWith("font-")) continue;
@@ -122,22 +127,12 @@ try {
     assert.equal(file.suggestedFilename(), "lok.svg");
     assert.match(readFileSync(await file.path(), "utf8"), /data-head="lok"/);
     await page.click('nav a[href="#typografie"]');
-    const sample = page.locator(".sample .notes");
-    const original = await sample.innerText();
     const family = (selector) =>
       page.locator(selector).evaluate((el) => getComputedStyle(el).fontFamily);
     assert.match(await family(".sample h3"), /Patrick Hand/);
     assert.match(await family(".sample .notes"), /Source Serif 4/);
     assert.match(await family("textarea"), /Source Serif 4/);
     assert.match(await family(".sample button"), /Nunito Sans/);
-    assert.equal(await page.locator("#approval").innerText(), "Goedgekeurd");
-    await page.click("#options button:last-child");
-    assert.equal(await sample.innerText(), original);
-    assert.match(await family(".sample h3"), /Caveat/);
-    assert.match(
-      await sample.evaluate((e) => getComputedStyle(e).fontFamily),
-      /Nunito Sans/,
-    );
     await page.click('nav a[href="#app"]');
     await page.fill("textarea", "Een avond");
     await page.click(".tabs button:nth-child(2)");
@@ -152,7 +147,40 @@ try {
     assert.equal(await page.inputValue("textarea"), "Een avond");
     await page.click('nav a[href="#code"]');
     assert(page.url().endsWith("/brand/#code"));
+    await page.waitForSelector('nav a[href="#code"][aria-current="location"]');
+    assert.doesNotMatch(
+      await page.locator("main").textContent(),
+      /voorlopig|experiment|voorstel|caveat|pasproef/i,
+    );
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      page.click('.downloads a[href$=".zip"]'),
+    ]);
+    assert.equal(download.suggestedFilename(), bundle + ".zip");
+    const files = unzipSync(readFileSync(await download.path()));
+    assert.equal(
+      Object.keys(files).filter((path) => path.endsWith(".woff2")).length,
+      3,
+    );
+    for (const path of [
+      "dist/index.js",
+      "dist/index.d.ts",
+      "dist/theme.css",
+      "dist/logo.svg",
+      "src/brand.tokens.json",
+      ...heads.map((id) => "dist/heads/" + id + ".svg"),
+    ]) {
+      assert(Buffer.from(files[path]).equals(readFileSync(path)), path);
+    }
     console.log(width, "px OK", page.url());
+  }
+  for (const link of await page.locator("a[download]").all()) {
+    const href = await link.getAttribute("href");
+    const result = await page.evaluate(async (url) => {
+      const response = await fetch(url);
+      return response.ok && (await response.arrayBuffer()).byteLength > 0;
+    }, href);
+    assert(result, href);
   }
   await page.emulateMedia({ reducedMotion: "reduce" });
   for (const id of heads) {

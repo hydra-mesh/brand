@@ -15,7 +15,6 @@ export declare const tokens: Readonly<{
   "on-control": "#262421",
   "font-title": "Patrick Hand",
   "font-body": "Nunito Sans",
-  "font-accent": "Caveat",
   "font-notes": "Source Serif 4",
   "size-title": "36px",
   "size-body": "18px",

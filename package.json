@@ -1,11 +1,14 @@
 {
   "name": "@hydra-mesh/brand",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
   "files": [
     "dist",
-    "fonts",
-    "assets/colors.css"
+    "fonts/nunito-sans-*",
+    "fonts/patrick-hand-*",
+    "fonts/source-serif-4-*",
+    "assets/colors.css",
+    "src/brand.tokens.json"
   ],
   "exports": {
     ".": {
@@ -15,7 +18,9 @@
     "./theme.css": "./dist/theme.css",
     "./tokens.json": "./dist/tokens.json",
     "./heads/*.svg": "./dist/heads/*.svg",
-    "./logo.svg": "./dist/logo.svg"
+    "./logo.svg": "./dist/logo.svg",
+    "./brand.tokens.json": "./src/brand.tokens.json",
+    "./assets/colors.css": "./assets/colors.css"
   },
   "scripts": {
     "build": "node scripts/build.js",
@@ -23,8 +28,12 @@
   },
   "devDependencies": {
     "@xmldom/xmldom": "^0.9.12",
+    "fflate": "^0.8.4",
     "playwright": "^1.56.1",
     "typescript": "^5.9.3",
     "vite": "^7.3.8"
-  }
+  },
+  "description": "Hydra Mesh · Thema, design tokens en twintig interactieve drakenkoppen",
+  "homepage": "https://hydra-mesh.github.io/brand/",
+  "repository": "github:hydra-mesh/brand"
 }

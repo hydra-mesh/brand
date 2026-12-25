@@ -25,9 +25,11 @@ const traits = [
   "Voorlok over de snuit",
 ];
 function navigation() {
+  const offset =
+    parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) + 2;
   let current =
     all("section")
-      .filter((el) => el.getBoundingClientRect().top <= 145)
+      .filter((el) => el.getBoundingClientRect().top <= offset)
       .pop() || $("section");
   if (innerHeight + scrollY >= document.body.scrollHeight - 3)
     current = $("#code");
@@ -38,6 +40,7 @@ function navigation() {
   }
 }
 addEventListener("scroll", navigation);
+addEventListener("resize", navigation);
 navigation();
 const state = () => ({
   listening: $("#mic").checked,
@@ -64,7 +67,6 @@ async function select(id, i) {
   $("#number").textContent = String(i + 1).padStart(2, "0") + " / 20";
   $("#name").textContent = title(id);
   $("#trait").textContent = traits[i];
-  $("#approval").textContent = "Goedgekeurd";
   $("#download").href = svgURL(id);
   all("#gallery button").forEach((b, j) =>
     b.setAttribute("aria-pressed", String(j === i)),
@@ -142,7 +144,7 @@ function choices(selector, fn) {
       }),
   );
 }
-choices("#options", (i) => document.body.classList.toggle("alt", !!i));
+
 choices(".tabs", (i) =>
   all("article").forEach((el, j) => (el.hidden = i !== j)),
 );
@@ -169,11 +171,16 @@ $("#files").onchange = (e) => {
       img.src = URL.createObjectURL(file);
       img.alt = "";
       img.onload = () => URL.revokeObjectURL(img.src);
+      img.onerror = () => {
+        URL.revokeObjectURL(img.src);
+        img.replaceWith($(".file svg").cloneNode(true));
+      };
       row.append(img);
     } else row.append($(".file svg").cloneNode(true));
     row.append(file.name);
     $("#list").prepend(row);
   }
+  e.target.value = "";
 };
 const device = await renderHead($("#mine"), "tand", {
   listening: false,
@@ -190,18 +197,42 @@ function simulate() {
 }
 all("article label input").forEach((el) => (el.onchange = simulate));
 simulate();
-for (const example of [
-  "npm install github:hydra-mesh/brand",
-  "import '@hydra-mesh/brand/theme.css'\nimport { token } from '@hydra-mesh/brand'\nconst ink = token('ink')",
-  "body { background: var(--hydra-background); color: var(--hydra-ink); }",
-  `import { renderHead } from '@hydra-mesh/brand'
-const update = await renderHead(document.querySelector('#kop'), 'tand',
-  { listening: true, computing: false })
-update({ listening: true, computing: true })`,
-]) {
+function exampleBlock(target, example) {
   const el = document.createElement("div");
   el.innerHTML = "<pre></pre><button>Kopieer</button>";
   el.firstChild.textContent = example;
   clip(el.lastChild, example);
-  $("#examples").append(el);
+  $(target).append(el);
 }
+
+for (const example of [
+  "npm install github:hydra-mesh/brand#v{{version}}",
+  "import '@hydra-mesh/brand/theme.css'\nimport { token } from '@hydra-mesh/brand'\nconst ink = token('ink')",
+  "body { background: var(--hydra-background); color: var(--hydra-ink); }",
+  `<main class="hydra">
+  <h1 class="hydra-title">Hydra</h1>
+  <div id="kop"></div>
+  <label>Microfoon <input class="hydra-switch" type="checkbox" role="switch"></label>
+  <button class="hydra-button">Starten</button>
+</main>`,
+  `import { renderHead } from '@hydra-mesh/brand'
+const update = await renderHead(document.querySelector('#kop'), 'tand',
+  { listening: true, computing: false })
+update({ listening: true, computing: true })`,
+])
+  exampleBlock("#examples", example);
+exampleBlock(
+  "#browser",
+  `<link rel="stylesheet" href="https://hydra-mesh.github.io/brand/dist/theme.css">
+<div id="kop"></div>
+<script type="module">
+  import { renderHead } from 'https://hydra-mesh.github.io/brand/dist/index.js'
+  await renderHead(document.querySelector('#kop'), 'tand',
+    { listening: true, computing: false })
+</script>`,
+);
+
+await document.fonts.ready;
+if (location.hash)
+  document.getElementById(location.hash.slice(1))?.scrollIntoView();
+navigation();

@@ -89,29 +89,26 @@
   "focus": {
     "$type": "color",
     "$value": "{palette.moss}",
-    "$description": "Goedgekeurd · Toetsenbordfocus"
+    "$description": "Toetsenbordfocus"
   },
   "control": {
     "$type": "color",
     "$value": "{palette.moss}",
-    "$description": "Goedgekeurd · Primaire bediening"
+    "$description": "Primaire bediening"
   },
   "on-control": {
     "$type": "color",
     "$value": "{palette.charcoal}",
-    "$description": "Goedgekeurd · Tekst op bediening"
+    "$description": "Tekst op bediening"
   },
   "font": {
     "$type": "fontFamily",
-    "$description": "Patrick Hand voor titels, Source Serif 4 voor notities en Nunito Sans voor bediening. Caveat is een alternatief.",
+    "$description": "Patrick Hand voor titels, Source Serif 4 voor notities en Nunito Sans voor bediening.",
     "title": {
       "$value": "Patrick Hand"
     },
     "body": {
       "$value": "Nunito Sans"
-    },
-    "accent": {
-      "$value": "Caveat"
     },
     "notes": {
       "$value": "Source Serif 4"
@@ -119,7 +116,7 @@
   },
   "size": {
     "$type": "dimension",
-    "$description": "Voorstel",
+    "$description": "Lettergrootte per rol",
     "title": {
       "$value": {
         "value": 36,
@@ -141,7 +138,7 @@
   },
   "space": {
     "$type": "dimension",
-    "$description": "Voorstel",
+    "$description": "Afstanden tussen elementen",
     "xs": {
       "$value": {
         "value": 4,
@@ -175,7 +172,7 @@
   },
   "line": {
     "$type": "dimension",
-    "$description": "Voorstel",
+    "$description": "Lijndikte voor randen, iconen en de actieve tab",
     "thin": {
       "$value": {
         "value": 1,
@@ -197,7 +194,7 @@
   },
   "radius": {
     "$type": "dimension",
-    "$description": "Voorstel",
+    "$description": "Afronding van panelen en bediening",
     "panel": {
       "$value": {
         "value": 20,
@@ -213,7 +210,7 @@
   },
   "motion": {
     "$type": "duration",
-    "$description": "Voorstel",
+    "$description": "Duur van oor-, schakelaar- en oogbewegingen",
     "ear": {
       "$value": {
         "value": 280,

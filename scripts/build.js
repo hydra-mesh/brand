@@ -1,3 +1,5 @@
+import { execFileSync } from "node:child_process";
+import { zipSync } from "fflate";
 import {
   readFileSync as read,
   writeFileSync as write,
@@ -68,13 +70,20 @@ write("assets/colors.css", root);
 for (const dir of ["dist", "_site"])
   rmSync(dir, { recursive: true, force: true });
 mkdirSync("dist/heads", { recursive: true });
-const fonts = ["title", "body", "accent", "notes"].map((key) => {
+const fonts = ["title", "body", "notes"].map((key) => {
   const name = tokens["font-" + key],
     slug = name.toLowerCase().replaceAll(" ", "-");
   const fixed = key === "title";
   return `@font-face { font-family: "${name}"; src: url("../fonts/${slug}-latin-${fixed ? "400" : "wght"}-normal.woff2") format("woff2"); font-weight: ${fixed ? "400" : "400 700"}; font-display: swap; }`;
 });
-write("dist/theme.css", fonts.join("\n") + "\n" + root + get("src/motion.css"));
+write(
+  "dist/theme.css",
+  fonts.join("\n") +
+    "\n" +
+    root +
+    get("src/components.css") +
+    get("src/motion.css"),
+);
 write("dist/tokens.json", json(tokens));
 write(
   "dist/tokens.js",
@@ -129,5 +138,26 @@ export declare function renderHead(host:Element,id:Head,state:State):Promise<(ne
 );
 copy("guide", "_site/brand", { recursive: true });
 write("_site/brand/roles.json", json(roles));
-for (const dir of ["dist", "fonts", "assets", "references", "heads", "motion"])
-  copy(dir, "_site/brand/" + dir, { recursive: true });
+// Use the package manifest for both downloads and the public asset tree.
+const out = "_site/brand";
+const [pkg] = JSON.parse(
+  execFileSync(
+    "npm",
+    ["pack", "--json", "--ignore-scripts", "--pack-destination", out],
+    { encoding: "utf8" },
+  ),
+);
+const archive = {};
+for (const { path } of pkg.files) {
+  archive[path] = read(path);
+  if (!["README.md", "package.json"].includes(path))
+    copy(path, out + "/" + path);
+}
+write(out + "/" + pkg.filename.replace(/\.tgz$/, ".zip"), zipSync(archive));
+for (const file of ["index.html", "app.js"]) {
+  const built = get("guide/" + file).replaceAll("{{version}}", pkg.version);
+  assert(
+    !/voorstel|voorlopig|experiment|pasproef|caveat|\{\{version/i.test(built),
+  );
+  write(out + "/" + file, built);
+}

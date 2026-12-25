@@ -1,22 +1,19 @@
-[data-head][data-listening] [data-device] {
-  display: inline;
-}
 [data-head] [data-part="ear"] {
   transform-box: fill-box;
   transform-origin: left 65%;
   transition: transform var(--hydra-motion-ear) ease-out;
 }
-[data-listening="false"] [data-part="ear"] {
+[data-head][data-listening="false"] [data-part="ear"] {
   transform: skewY(33deg) scaleY(0.68);
 }
-[data-computing="false"] [data-part="awake"] {
+[data-head][data-computing="false"] [data-part="awake"] {
   display: none;
 }
-[data-computing="false"] [data-part="sleep"] {
+[data-head][data-computing="false"] [data-part="sleep"] {
   display: inline;
 }
 @media (prefers-reduced-motion: no-preference) {
-  [data-computing="true"] [data-part="awake"] {
+  [data-head][data-computing="true"] [data-part="awake"] {
     animation: hydra-wake var(--hydra-motion-eyes) ease-out;
   }
   @keyframes hydra-wake {
