@@ -58,3 +58,16 @@ De oren tonen of de microfoon **daadwerkelijk luistert**. De ogen tonen of er ee
 | Luistert | Actief | Oren omhoog, ogen wakker |
 
 [Bewegingsstudie: de slapende kop begint te luisteren](motion/sleep-listening.gif). In de app blijft de eindpose staan tot de microfoonstatus verandert.
+
+## Tien koppen op één lijf · ontwerpvoorstel
+
+![Tien benoemde koppen met horizontale halzen die samenkomen op één vierpotig lijf](heads/ten-heads.svg)
+
+[Bekijk de SVG](heads/ten-heads.svg) · [Zeven nieuwe kopschetsen](heads/seven-sketches.webp) · [Interactieve pasproef](heads/preview.html)
+
+Open de HTML lokaal in een browser en schuif van één naar tien toestellen. De pagina werkt zonder installatie. Het is een compositieproef met vaste poses. De namen in de halzen zijn hier werknamen voor de silhouetten. In de app komt op die plaats de toestelnaam en activiteit.
+
+- De oorspronkelijke drie vormen zijn Flap (hangtong), Tand (overbeet, tevens logo) en Loom (krom hoorntje). De tweede kop uit de goedgekeurde brandreferentie blijft de bron voor het logo.
+- De zeven voorstellen zijn Snuf (lange neus), Prik (slagtandjes), Snor (hangsnor), Dop (stompe snuit), Kroon (drie hoorntjes), Spikkel (sproetenwang) en Haak (scheve hoektand).
+- Elke hals begint horizontaal voor de toestelnaam. Voorbij het tekstvlak buigt hij in dezelfde volgorde naar een opening in de linkerflank. Zo kruisen de halzen elkaar niet. De openingen liggen bij tien koppen dichter bij elkaar; de romp, vier poten en staart komen één keer voor.
+- Houd in de app een vaste kop per toestel. Sluit bij vertrek de lege rij en herverdeel de halzen. Houd de rijen leesbaar op smalle schermen door horizontaal of verticaal scrollen toe te laten. Het aantal koppen geeft het aantal verbonden toestellen aan. De oren en ogen volgen afzonderlijk de microfoon en rekentaak.
