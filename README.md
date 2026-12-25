@@ -18,6 +18,8 @@ const update = await renderHead(document.querySelector('#kop'), heads[1],
 update({ listening: true, computing: true })
 ```
 
+De tag hierboven is de oorspronkelijke release. Voor de runtimecontroles op de huidige hoofdbranch gebruik je `npm install github:hydra-mesh/brand#main`. Zie het [JavaScript-contract](scripts/fuzz.md) voor fouten, herstel en gelijktijdige aanroepen.
+
 Gebruik een leeg element met id `kop`. Geef beide actuele toestanden door. Het oor staat omhoog tijdens opname. De ogen blijven dicht tot een rekentaak start, ook als het toestel rekenkracht aanbiedt. Toon de status ook als tekst. Bij verminderde beweging verschijnt direct de eindhouding.
 
 - `heads` bevat de vaste identifiers. `svgURL('logo')` geeft een URL voor een afbeelding. `await loadSVG('loom')` geeft SVG-tekst. Beide accepteren ook elke andere kop.
@@ -41,9 +43,9 @@ Zonder bundler zet je `dist/` en `fonts/` uit de zip naast elkaar op je webserve
 
 ## Onderhoud in de repo
 
-Gebruik Node 22.12+ en voer `npm ci`, `npx playwright install chromium` en `npm run build` uit. Start `python3 -m http.server 3000 --directory _site` en open [de lokale gids](http://localhost:3000/brand/).
+Gebruik Node 22.12+ en voer `npm ci`, `npx playwright install --with-deps chromium firefox webkit` en `npm run build` uit. Start `python3 -m http.server 3000 --directory _site` en open [de lokale gids](http://localhost:3000/brand/).
 
 - Bewerk [brand.tokens.json](src/brand.tokens.json) volgens DTCG 2025.10 [Format](https://www.designtokens.org/tr/2025.10/format/) en [Color](https://www.designtokens.org/tr/2025.10/color/). Rollen verwijzen naar het sRGB-palet. De build maakt ook de compatibiliteitsexport `assets/colors.css`.
 - Bewerk één SVG per karakter in `src/heads/`. Behoud de id en groepen ear, awake, sleep en jaw. Tand levert ook het logo. Controleer de galerij en alle poses naast het [ontwerparchief](https://github.com/hydra-mesh/brand/blob/main/ONTWERPNOTITIES.md).
 - Pas `src/components.css` en `src/motion.css` aan voor bediening, beweging en stilstaande poses. De lokale WOFF2-bestanden komen van Fontsource. De map `fonts/` bevat de SIL OFL 1.1 per familie.
-- Bouw opnieuw en stage ook `dist/` en `assets/colors.css`. Draai `npm test` voor de controle op afwijkingen, het ingepakte pakket, TypeScript, de Vite-build en de browsertests. De workflow publiceert op main naar Pages. Test daarna met `node scripts/test.js https://hydra-mesh.github.io/brand/`.
+- Bouw opnieuw en stage ook `dist/` en `assets/colors.css`. Draai `npm test` voor de controle op afwijkingen, het ingepakte pakket, TypeScript, de Vite-build en de browsertests. Zie de [testinstructies](scripts/README.md) voor de consumerproef, fuzztests, layoutmatrix en duurproef. De workflow publiceert op main naar Pages. Test daarna met `node scripts/test.js https://hydra-mesh.github.io/brand/`.

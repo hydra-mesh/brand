@@ -89,7 +89,7 @@ write(
   "dist/tokens.js",
   "export const tokens = Object.freeze(" +
     json(tokens) +
-    ")\nexport const token = key => tokens[key]\n",
+    ")\n",
 );
 copy("src/index.js", "dist/index.js");
 const { heads } = await import("../dist/index.js");

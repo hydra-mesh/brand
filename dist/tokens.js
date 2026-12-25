@@ -34,4 +34,3 @@ export const tokens = Object.freeze({
   "motion-eyes": "220ms"
 }
 )
-export const token = key => tokens[key]

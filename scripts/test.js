@@ -1,9 +1,8 @@
 import { unzipSync } from "fflate";
 import { svgURL } from "../dist/index.js";
 import { execSync } from "node:child_process";
-import { createServer } from "node:http";
-import { readFileSync, existsSync, cpSync } from "node:fs";
-import { extname, resolve } from "node:path";
+import { serve } from "./server.js";
+import { readFileSync, cpSync } from "node:fs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { heads, tokens } from "../dist/index.js";
@@ -11,31 +10,6 @@ const live = process.argv[2];
 const { version } = JSON.parse(readFileSync("package.json"));
 const bundle = "hydra-mesh-brand-" + version;
 assert.throws(() => svgURL("../unknown"), RangeError);
-const server = createServer((req, res) => {
-  const file = resolve(
-    "_site",
-    "." + req.url.split("?")[0] + (req.url.endsWith("/") ? "index.html" : ""),
-  );
-  if (!file.startsWith(resolve("_site") + "/") || !existsSync(file)) {
-    res.writeHead(404);
-    res.end();
-    return;
-  }
-  res.setHeader(
-    "content-type",
-    {
-      ".html": "text/html",
-      ".js": "text/javascript",
-      ".css": "text/css",
-      ".svg": "image/svg+xml",
-      ".woff2": "font/woff2",
-      ".json": "application/json",
-      ".png": "image/png",
-      ".webp": "image/webp",
-    }[extname(file)] || "application/octet-stream",
-  );
-  res.end(readFileSync(file));
-});
 if (!live) {
   execSync(
     `npm install --prefix consumer --no-save --no-package-lock --no-audit --ignore-scripts ./_site/brand/${bundle}.tgz && npm run build --prefix consumer`,
@@ -46,9 +20,8 @@ if (!live) {
 const browser = await chromium.launch({
   executablePath: process.env.CHROME || undefined,
 });
+const { server, base } = await serve();
 try {
-  await new Promise((done) => server.listen(0, "127.0.0.1", done));
-  const base = "http://127.0.0.1:" + server.address().port;
   const errors = [];
   const page = await browser.newPage({});
   page.setDefaultTimeout(12000);

@@ -24,7 +24,11 @@
   },
   "scripts": {
     "build": "node scripts/build.js",
-    "test": "npm run build && git diff --exit-code -- dist assets/colors.css && node scripts/test.js"
+    "test": "npm run build && git diff --exit-code -- dist assets/colors.css && node scripts/test.js && npm run test:consumer && npm run test:fuzz && node scripts/hydra.js && npm run test:layout",
+    "test:consumer": "node scripts/consumer.js",
+    "test:fuzz": "node scripts/fuzz.js",
+    "test:layout": "node scripts/layout.js",
+    "test:stress": "node scripts/stress.js"
   },
   "devDependencies": {
     "@xmldom/xmldom": "^0.9.12",

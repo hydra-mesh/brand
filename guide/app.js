@@ -41,6 +41,12 @@ function navigation() {
 }
 addEventListener("scroll", navigation);
 addEventListener("resize", navigation);
+// Account for wrapping navigation, text zoom and font swaps when jumping to a section.
+new ResizeObserver(() => {
+  document.documentElement.style.scrollPaddingTop =
+    $("header").offsetHeight + 12 + "px";
+  navigation();
+}).observe($("header"));
 navigation();
 const state = () => ({
   listening: $("#mic").checked,

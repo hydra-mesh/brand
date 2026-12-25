@@ -19,12 +19,16 @@ body {
   background: var(--bg);
   color: var(--ink);
   font:
-    var(--hydra-size-ui)/1.5 var(--hydra-font-body),
+    var(--hydra-size-ui) / 1.5 var(--hydra-font-body),
     sans-serif;
 }
 .wrap {
   width: min(1120px, 91%);
   margin: auto;
+}
+main.wrap {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
 }
 header {
   background: var(--bg);
@@ -51,6 +55,10 @@ label,
 label {
   justify-content: space-between;
 }
+.bar,
+nav {
+  flex-wrap: wrap;
+}
 .bar {
   min-height: 84px;
 }
@@ -59,7 +67,7 @@ h1,
 h2,
 h3 {
   font:
-    400 var(--hydra-size-title)/1.15 var(--hydra-font-title),
+    400 var(--hydra-size-title) / 1.15 var(--hydra-font-title),
     cursive;
   margin: 0;
 }
@@ -314,13 +322,13 @@ summary {
 }
 .measures {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16em), 1fr));
   gap: 20px;
 }
 .measures div {
   display: grid;
   align-items: center;
-  grid-template-columns: 120px 54px auto;
+  grid-template-columns: 1fr 3.4em 60px;
 }
 i {
   background: var(--green);
@@ -361,6 +369,7 @@ textarea {
   font-size: 20px;
 }
 #mine {
+  flex: none;
   width: min(40%, 160px);
 }
 :is(#examples, #browser) > div {
@@ -391,7 +400,6 @@ output:not(:empty) {
 }
 @media (max-width: 950px) {
   .bar {
-    flex-wrap: wrap;
     gap: 6px;
     padding: 10px 0;
   }
@@ -400,17 +408,22 @@ output:not(:empty) {
     width: 100%;
     justify-content: space-between;
   }
+}
+@media (max-width: 700px) {
+  nav {
+    gap: 12px;
+    font-size: 15px;
+  }
+}
+@container (max-width: 865px) {
   #gallery {
     grid-template-columns: repeat(5, 1fr);
   }
   .stage {
     grid-template-columns: 50% auto;
   }
-  :root {
-    scroll-padding-top: 134px;
-  }
 }
-@media (max-width: 700px) {
+@container (max-width: 637px) {
   .stage {
     display: block;
   }
@@ -429,12 +442,6 @@ output:not(:empty) {
     left: 12px;
     top: 12px;
     font-size: 12px;
-  }
-  nav {
-    gap: 18px;
-    overflow: auto;
-    font-size: 15px;
-    padding: 0 4px 4px;
   }
   section {
     padding: 28px 0;
@@ -483,9 +490,6 @@ output:not(:empty) {
   }
   .bar {
     padding: 5px 0;
-  }
-  :root {
-    scroll-padding-top: 146px;
   }
 }
 
