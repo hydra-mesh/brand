@@ -124,11 +124,19 @@ try {
     await page.click('nav a[href="#typografie"]');
     const sample = page.locator(".sample .notes");
     const original = await sample.innerText();
+    const family = (selector) =>
+      page.locator(selector).evaluate((el) => getComputedStyle(el).fontFamily);
+    assert.match(await family(".sample h3"), /Patrick Hand/);
+    assert.match(await family(".sample .notes"), /Source Serif 4/);
+    assert.match(await family("textarea"), /Source Serif 4/);
+    assert.match(await family(".sample button"), /Nunito Sans/);
+    assert.equal(await page.locator("#approval").innerText(), "Goedgekeurd");
     await page.click("#options button:last-child");
     assert.equal(await sample.innerText(), original);
+    assert.match(await family(".sample h3"), /Caveat/);
     assert.match(
       await sample.evaluate((e) => getComputedStyle(e).fontFamily),
-      /Source Serif/,
+      /Nunito Sans/,
     );
     await page.click('nav a[href="#app"]');
     await page.fill("textarea", "Een avond");

@@ -64,7 +64,7 @@ async function select(id, i) {
   $("#number").textContent = String(i + 1).padStart(2, "0") + " / 20";
   $("#name").textContent = title(id);
   $("#trait").textContent = traits[i];
-  $("#approval").textContent = i < 3 ? "Goedgekeurd" : "Voorstel";
+  $("#approval").textContent = "Goedgekeurd";
   $("#download").href = svgURL(id);
   all("#gallery button").forEach((b, j) =>
     b.setAttribute("aria-pressed", String(j === i)),

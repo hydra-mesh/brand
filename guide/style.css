@@ -344,11 +344,11 @@ details img {
 .alt .sample,
 .alt article {
   --heading: var(--hydra-font-accent);
-  --reading: var(--hydra-font-notes);
+  --reading: var(--hydra-font-body);
 }
 .notes {
   white-space: pre-wrap;
-  font: var(--hydra-size-body)/1.65 var(--reading, var(--hydra-font-body));
+  font: var(--hydra-size-body)/1.65 var(--reading, var(--hydra-font-notes)), serif;
   max-width: 68ch;
 }
 .box .row {

@@ -89,21 +89,21 @@
   "focus": {
     "$type": "color",
     "$value": "{palette.moss}",
-    "$description": "Voorstel · Toetsenbordfocus"
+    "$description": "Goedgekeurd · Toetsenbordfocus"
   },
   "control": {
     "$type": "color",
     "$value": "{palette.moss}",
-    "$description": "Voorstel · Primaire bediening"
+    "$description": "Goedgekeurd · Primaire bediening"
   },
   "on-control": {
     "$type": "color",
     "$value": "{palette.charcoal}",
-    "$description": "Voorstel · Tekst op bediening"
+    "$description": "Goedgekeurd · Tekst op bediening"
   },
   "font": {
     "$type": "fontFamily",
-    "$description": "Voorstel",
+    "$description": "Patrick Hand voor titels, Source Serif 4 voor notities en Nunito Sans voor bediening. Caveat is een alternatief.",
     "title": {
       "$value": "Patrick Hand"
     },

@@ -2,7 +2,7 @@
 
 [Interactieve stijlgids](https://hydra-mesh.github.io/brand/) · [Goedgekeurde schermschets](references/three-screens.png) · [Oorspronkelijke ontwerpnotities en GIF’s](ONTWERPNOTITIES.md)
 
-Eén donker thema. Tand, de tweede kop, is het logo. De luisterbeweging is goedgekeurd. Typografie, maatvoering, bediening en de nieuwe vectoruitwerking zijn voorstellen. De [pasproef](heads/preview.html) blijft een experiment.
+Eén donker thema. Tand, de tweede kop, is het logo. De twintig SVG-koppen, de bediening en het luistergebaar zijn goedgekeurd. Gebruik Patrick Hand voor het woordmerk en titels, Source Serif 4 voor sessienotities en Nunito Sans voor bediening. Maatvoering en bewegingstiming blijven voorstellen. De [pasproef](heads/preview.html) blijft een experiment.
 
 ## In een app
 
