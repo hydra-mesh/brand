@@ -1,0 +1,207 @@
+import { heads, renderHead, svgURL, token, tokens } from "./dist/index.js";
+const $ = (q) => document.querySelector(q),
+  all = (q) => [...document.querySelectorAll(q)];
+const title = (s) => s[0].toUpperCase() + s.slice(1);
+const traits = [
+  "Losse hangtong",
+  "Overbeet · De tweede kop is het logo.",
+  "Krom hoorntje en zware oogleden",
+  "Lange neus",
+  "Twee slagtandjes",
+  "Hangsnor",
+  "Stompe snuit",
+  "Drie hoorntjes",
+  "Sproeten op de wang",
+  "Scheve hoektand",
+  "Spiraalhoorn",
+  "Puntig sikje",
+  "Bolle knopneus",
+  "Golvende kuif",
+  "Lepelvormige onderkaak",
+  "Bliksemhoorn",
+  "Waaiervin op de wang",
+  "Driehoekige neushoorn",
+  "Dubbele kin met kuiltjes",
+  "Voorlok over de snuit",
+];
+function navigation() {
+  let current =
+    all("section")
+      .filter((el) => el.getBoundingClientRect().top <= 145)
+      .pop() || $("section");
+  if (innerHeight + scrollY >= document.body.scrollHeight - 3)
+    current = $("#code");
+  for (const link of all("nav a")) {
+    if (link.hash === "#" + current.id)
+      link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  }
+}
+addEventListener("scroll", navigation);
+navigation();
+const state = () => ({
+  listening: $("#mic").checked,
+  computing: $("#task").checked,
+});
+const describe = (s) =>
+  (s.listening ? "Luistert" : "Microfoon uit") +
+  " · " +
+  (s.computing ? "rekent" : "slaapt");
+let update, selected;
+function refresh() {
+  update?.(state());
+  $("#status").textContent = describe(state());
+}
+$("#mic").onchange = $("#task").onchange = refresh;
+async function select(id, i) {
+  selected = id;
+  const temp = document.createElement("div");
+  const next = await renderHead(temp, id, state());
+  if (selected !== id) return;
+  $("#portrait").replaceChildren(temp.firstChild);
+  update = next;
+  refresh();
+  $("#number").textContent = String(i + 1).padStart(2, "0") + " / 20";
+  $("#name").textContent = title(id);
+  $("#trait").textContent = traits[i];
+  $("#approval").textContent = i < 3 ? "Goedgekeurd" : "Voorstel";
+  $("#download").href = svgURL(id);
+  all("#gallery button").forEach((b, j) =>
+    b.setAttribute("aria-pressed", String(j === i)),
+  );
+}
+heads.forEach((id, i) => {
+  const b = document.createElement("button");
+  b.innerHTML = '<img src="' + svgURL(id) + '" alt="">' + title(id);
+  b.onclick = () => select(id, i);
+  $("#gallery").append(b);
+});
+await select("tand", 1);
+let timer;
+function clip(b, value) {
+  b.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(value);
+      $("#message").textContent = "Gekopieerd";
+    } catch {
+      prompt("Kopieer deze tekst", value);
+      return;
+    }
+    clearTimeout(timer);
+    timer = setTimeout(() => ($("#message").textContent = ""), 1700);
+  };
+}
+function lum(hex) {
+  return hex
+    .slice(1)
+    .match(/../g)
+    .reduce((sum, x, i) => {
+      const v = parseInt(x, 16) / 255;
+      return (
+        sum +
+        [0.2126, 0.7152, 0.0722][i] *
+          (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+      );
+    }, 0);
+}
+function contrast(a, b) {
+  const x = lum(token(a)),
+    y = lum(token(b));
+  return (
+    ((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05))
+      .toFixed(2)
+      .replace(".", ",") + ":1"
+  );
+}
+const roles = await (await fetch("roles.json")).json();
+for (const [key, desc] of Object.entries(roles)) {
+  const div = document.createElement("div"),
+    css = "--hydra-" + key;
+  div.className = "swatch";
+  div.innerHTML = `<div style="background:var(${css})"></div><div><button title="Kopieer variabele">${css}</button><button title="Kopieer waarde">${token(key)}</button><p>${desc}</p><small>Achtergrond ${contrast(key, "background")}<br>Paneel ${contrast(key, "surface")}</small></div>`;
+  clip(div.querySelector("button"), css);
+  clip(div.querySelector("button+button"), token(key));
+  $("#colors").append(div);
+}
+$("#ratio").textContent =
+  "Knoptekst op mosgroen " +
+  contrast("on-control", "control") +
+  ". Paneel en achtergrond verschillen weinig. Gebruik voor invoervelden ook een zichtbare rand.";
+const notes =
+  "Bij eb verschijnt de ingang van de toren. Mira houdt de sleutel tegen het licht.\n\nOdo herkent het teken op de deur. Het staat ook op de kaart die ze in de haven vonden. Achter de stenen klinkt het ruisen van de zee.\n\n“Wacht,” fluistert Mira. “Wie heeft hier een kaars aangestoken?”";
+all(".notes").forEach((el) => (el.textContent = notes));
+function choices(selector, fn) {
+  const buttons = all(selector + " button");
+  buttons.forEach(
+    (b, i) =>
+      (b.onclick = () => {
+        buttons.forEach((other) =>
+          other.setAttribute("aria-pressed", String(other === b)),
+        );
+        fn(i);
+      }),
+  );
+}
+choices("#options", (i) => document.body.classList.toggle("alt", !!i));
+choices(".tabs", (i) =>
+  all("article").forEach((el, j) => (el.hidden = i !== j)),
+);
+all(".pause").forEach(
+  (b) =>
+    (b.onclick = () =>
+      (b.textContent =
+        b.textContent === "Pauzeren" ? "Hervatten" : "Pauzeren")),
+);
+for (const [key, v] of Object.entries(tokens)) {
+  if (/^(space|line|radius)-/.test(key))
+    $(".measures").insertAdjacentHTML(
+      "beforeend",
+      `<div><code>${key}</code><span>${v}</span><i style="${key.startsWith("space") ? "width" : key.startsWith("line") ? "height" : "border-radius"}:var(--hydra-${key})"></i></div>`,
+    );
+}
+$("#add").onclick = () => $("#files").click();
+$("#files").onchange = (e) => {
+  for (const file of e.target.files) {
+    const row = document.createElement("div");
+    row.className = "file";
+    if (file.type.startsWith("image/")) {
+      const img = new Image();
+      img.src = URL.createObjectURL(file);
+      img.alt = "";
+      img.onload = () => URL.revokeObjectURL(img.src);
+      row.append(img);
+    } else row.append($(".file svg").cloneNode(true));
+    row.append(file.name);
+    $("#list").prepend(row);
+  }
+};
+const device = await renderHead($("#mine"), "tand", {
+  listening: false,
+  computing: false,
+});
+function simulate() {
+  const enabled = $("#power").checked;
+  $("#job").disabled = !enabled;
+  if (!enabled) $("#job").checked = false;
+  const s = { listening: $("#share").checked, computing: $("#job").checked };
+  device(s);
+  $("#activity").textContent =
+    describe(s) + (enabled && !s.computing ? " · beschikbaar" : "");
+}
+all("article label input").forEach((el) => (el.onchange = simulate));
+simulate();
+for (const example of [
+  "npm install github:hydra-mesh/brand",
+  "import '@hydra-mesh/brand/theme.css'\nimport { token } from '@hydra-mesh/brand'\nconst ink = token('ink')",
+  "body { background: var(--hydra-background); color: var(--hydra-ink); }",
+  `import { renderHead } from '@hydra-mesh/brand'
+const update = await renderHead(document.querySelector('#kop'), 'tand',
+  { listening: true, computing: false })
+update({ listening: true, computing: true })`,
+]) {
+  const el = document.createElement("div");
+  el.innerHTML = "<pre></pre><button>Kopieer</button>";
+  el.firstChild.textContent = example;
+  clip(el.lastChild, example);
+  $("#examples").append(el);
+}

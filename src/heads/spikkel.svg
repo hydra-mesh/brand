@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -5 109 76" data-head="spikkel" role="img" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6">
+<title>Spikkel</title>
+<path d="M46 20Q39 23 28 21C10 15 4 42 22 42Q38 43 45 37 M46 20Q56 11 68 18M77 25Q81 32 91 32V44H74 M18 29l1 -1 M47 16Q49 7 56 3L59 15"/><g fill="currentColor" stroke="none"><circle cx="55" cy="36" r="1.8"/><circle cx="61" cy="33" r="1.8"/><circle cx="64" cy="39" r="1.8"/><circle cx="58" cy="41" r="1.8"/></g>
+<g data-part="jaw" ><path d="M37 42 Q55 55 74 44"/></g>
+<g data-part="ear" ><path d="M67 19 Q73 9 89 6 Q87 17 76 25 M74 18L82 12"/></g>
+<g data-part="awake" ><path d="M46 25q3-7 6 0m4 0q3-7 6 0"/></g>
+<g data-part="sleep" display="none"><path d="M45 24q4 6 8 0m3 0q4 6 8 0"/></g>
+</svg>
