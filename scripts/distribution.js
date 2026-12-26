@@ -15,6 +15,19 @@ import { unzipSync } from "fflate";
 import { tokens, token, heads } from "../dist/index.js";
 
 const read = (file) => readFileSync(file, "utf8");
+const variables = read("assets/colors.css").replace(/^\/\*.*?\*\/\n/, "");
+assert.equal(
+  variables,
+  read("dist/theme.css").match(/:root \{[^}]+\}\n/)[0],
+  "CSS-variabelen verschillen tussen het thema en de losse export",
+);
+assert.deepEqual(
+  readdirSync("src/heads")
+    .filter((file) => file.endsWith(".svg"))
+    .sort(),
+  heads.map((id) => id + ".svg").sort(),
+  "De bronmap moet precies de publieke koppen bevatten",
+);
 const approved = JSON.parse(read("scripts/approved-tokens.json"));
 assert.deepEqual(tokens, approved);
 assert.deepEqual(JSON.parse(read("dist/tokens.json")), approved);
@@ -74,7 +87,6 @@ try {
     "package.json",
     "README.md",
     "src",
-    "assets",
     "guide",
     "fonts",
     ...build,

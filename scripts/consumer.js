@@ -31,7 +31,6 @@ function mutatedPackage() {
     "scripts/build.js",
     "guide",
     "fonts",
-    "assets",
   ])
     cpSync(path, join(cwd, path), { recursive: true });
   symlinkSync(resolve("node_modules"), join(cwd, "node_modules"), "junction");

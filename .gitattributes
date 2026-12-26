@@ -1,0 +1,3 @@
+# Door scripts/build.js afgeleid van src/. Houd de bronwijziging centraal in diffs.
+dist/** linguist-generated=true
+assets/colors.css linguist-generated=true

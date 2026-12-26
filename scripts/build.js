@@ -94,7 +94,11 @@ function walk(tree, prefix = "") {
 walk(source);
 const json = (x) => JSON.stringify(x, null, 2) + "\n";
 const root = ":root {\n  color-scheme: dark;\n" + css.join("\n") + "\n}\n";
-write("assets/colors.css", root);
+mkdirSync("assets", { recursive: true });
+write(
+  "assets/colors.css",
+  "/* Gegenereerd uit src/brand.tokens.json met npm run build. */\n" + root,
+);
 for (const dir of ["dist", "_site"])
   rmSync(dir, { recursive: true, force: true });
 mkdirSync("dist/heads", { recursive: true });

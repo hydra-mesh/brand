@@ -71,6 +71,18 @@ Zet `dist/` en `fonts/` uit de zip naast elkaar op je webserver. Plaats dit voor
 </script>
 ```
 
+## Wegwijs in de repository
+
+| Map | Functie |
+| --- | --- |
+| [src](https://github.com/hydra-mesh/brand/tree/main/src) | Bewerk hier de library. De twintig interactieve koppen staan in `src/heads/`. Alle tokenwaarden komen uit `src/brand.tokens.json`. |
+| [fonts](https://github.com/hydra-mesh/brand/tree/main/fonts) | De drie lettertypen van het thema met hun licenties. |
+| [dist](https://github.com/hydra-mesh/brand/tree/main/dist) | Gegenereerde JavaScript, typen, CSS, JSON en SVG’s. Deze staan in Git zodat een installatie vanaf GitHub direct werkt. |
+| [assets/colors.css](https://github.com/hydra-mesh/brand/blob/main/assets/colors.css) | Gegenereerde CSS-variabelen voor apps die alleen `@hydra-mesh/brand/assets/colors.css` importeren. Dezelfde variabelen zitten al in het thema. |
+| [guide](https://github.com/hydra-mesh/brand/tree/main/guide) en [consumer](https://github.com/hydra-mesh/brand/tree/main/consumer) | De gepubliceerde stijlgids en een aparte voorbeeldapp die het pakket installeert. |
+| [scripts](https://github.com/hydra-mesh/brand/tree/main/scripts) | Build, tests en meetmethoden. De vaste referentie `approved-tokens.json` bewaakt de goedgekeurde waarden onafhankelijk van de build. |
+| [references](https://github.com/hydra-mesh/brand/tree/main/references) | Historische schetsen, studies en experimenten. Deze bestanden gaan niet mee in het pakket. |
+
 ## Onderhoud in de repo
 
 Gebruik Node 22.12 of nieuwer. Bouw vanuit de hoofdmap en open [de lokale stijlgids](http://localhost:3000/brand/).
