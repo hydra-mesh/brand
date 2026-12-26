@@ -3,3 +3,4 @@ _site/
 *.tgz
 consumer/dist/
 layout-results/
+reports/

@@ -24,18 +24,32 @@
   },
   "scripts": {
     "build": "node scripts/build.js",
-    "test": "npm run build && git diff --exit-code -- dist assets/colors.css && node scripts/test.js && npm run test:consumer && npm run test:fuzz && node scripts/hydra.js && npm run test:layout",
+    "test": "npm run build && git diff --exit-code -- dist assets/colors.css && node scripts/distribution.js && node scripts/test.js && node scripts/budgets.js && npm run test:consumer && npm run test:fuzz && node scripts/model.js && node scripts/hydra.js && npm run test:layout",
     "test:consumer": "node scripts/consumer.js",
     "test:fuzz": "node scripts/fuzz.js",
     "test:layout": "node scripts/layout.js",
-    "test:stress": "node scripts/stress.js"
+    "test:stress": "node scripts/stress.js",
+    "test:extended": "node scripts/extended.js",
+    "test:models": "node scripts/extended.js model chromium && node scripts/extended.js model firefox && node scripts/extended.js model webkit",
+    "test:load": "node scripts/load.js smoke",
+    "test:weekly": "npm run test:stress && node scripts/load.js stress",
+    "test:endurance": "node scripts/load.js endurance"
   },
   "devDependencies": {
     "@xmldom/xmldom": "^0.9.12",
+    "axe-core": "^4.14.1",
+    "esbuild": "^0.28.2",
+    "fast-check": "^4.11.1",
     "fflate": "^0.8.4",
+    "jsonc-parser": "^3.3.1",
     "playwright": "^1.56.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "svelte": "^5.63.0",
     "typescript": "^5.9.3",
-    "vite": "^7.3.8"
+    "vite": "^7.3.8",
+    "vue": "^3.5.48",
+    "webpack": "^5.114.4"
   },
   "description": "Hydra Mesh · Thema, design tokens en twintig interactieve drakenkoppen",
   "homepage": "https://hydra-mesh.github.io/brand/",

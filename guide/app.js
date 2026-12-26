@@ -40,14 +40,18 @@ function navigation() {
   }
 }
 addEventListener("scroll", navigation);
-addEventListener("resize", navigation);
 // Account for wrapping navigation, text zoom and font swaps when jumping to a section.
-new ResizeObserver(() => {
+function sizeNavigation() {
+  const header = $("header");
+  const sticky = header.offsetHeight < innerHeight / 2;
+  header.style.position = sticky ? "sticky" : "static";
   document.documentElement.style.scrollPaddingTop =
-    $("header").offsetHeight + 12 + "px";
+    (sticky ? header.offsetHeight : 0) + 12 + "px";
   navigation();
-}).observe($("header"));
-navigation();
+}
+new ResizeObserver(sizeNavigation).observe($("header"));
+addEventListener("resize", sizeNavigation);
+sizeNavigation();
 const state = () => ({
   listening: $("#mic").checked,
   computing: $("#task").checked,
@@ -203,15 +207,16 @@ function simulate() {
 }
 all("article label input").forEach((el) => (el.onchange = simulate));
 simulate();
-function exampleBlock(target, example) {
+function exampleBlock(target, example, subject) {
   const el = document.createElement("div");
   el.innerHTML = "<pre></pre><button>Kopieer</button>";
   el.firstChild.textContent = example;
+  el.lastChild.setAttribute("aria-label", "Kopieer " + subject);
   clip(el.lastChild, example);
   $(target).append(el);
 }
 
-for (const example of [
+const examples = [
   "npm install github:hydra-mesh/brand#v{{version}}",
   "import '@hydra-mesh/brand/theme.css'\nimport { token } from '@hydra-mesh/brand'\nconst ink = token('ink')",
   "body { background: var(--hydra-background); color: var(--hydra-ink); }",
@@ -225,8 +230,17 @@ for (const example of [
 const update = await renderHead(document.querySelector('#kop'), 'tand',
   { listening: true, computing: false })
 update({ listening: true, computing: true })`,
-])
-  exampleBlock("#examples", example);
+];
+const subjects = [
+  "installatieopdracht",
+  "tokenimport",
+  "CSS",
+  "HTML",
+  "JavaScript",
+];
+examples.forEach((example, i) =>
+  exampleBlock("#examples", example, subjects[i]),
+);
 exampleBlock(
   "#browser",
   `<link rel="stylesheet" href="https://hydra-mesh.github.io/brand/dist/theme.css">
@@ -236,6 +250,7 @@ exampleBlock(
   await renderHead(document.querySelector('#kop'), 'tand',
     { listening: true, computing: false })
 </script>`,
+  "browservoorbeeld",
 );
 
 await document.fonts.ready;

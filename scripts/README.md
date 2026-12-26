@@ -1,6 +1,6 @@
 # De library testen
 
-Volg de [installatie](../README.md#onderhoud-in-de-repo) en voer `npm test` uit. De eerste fout beëindigt de run met een foutcode. Dezelfde opdracht draait in **Brand → verify** op pull requests en pushes naar main. Alleen een geslaagde controle op main kan de gids publiceren.
+Volg de [installatie](../README.md#onderhoud-in-de-repo) en voer `npm test` uit. De eerste fout beëindigt de run met een foutcode. Dezelfde opdracht draait in **Brand → Core** op pull requests en pushes. Alleen een geslaagde controle op main kan de gids publiceren.
 
 | Proef | Slaagcriterium |
 | --- | --- |
@@ -17,9 +17,11 @@ node scripts/test.js https://hydra-mesh.github.io/brand/
 node scripts/hydra.js https://hydra-mesh.github.io/brand/
 ```
 
+Zie [vier testniveaus](qualification.md) voor de planning, meetmethode, prestatiegrenzen en rapporten.
+
 ## Duurproef
 
-Start na de build `npm run test:stress` of gebruik bijvoorbeeld `STRESS_SECONDS=120 npm run test:stress`. Een handmatige **Run workflow** op GitHub draait de standaardproef ook. De uitvoer staat in de stap `npm run test:stress`.
+Start na de build `npm run test:stress` of gebruik bijvoorbeeld `STRESS_SECONDS=120 npm run test:stress`. De wekelijkse workflow **Qualification** draait de standaardproef in de stap **Stress**.
 
 [stress.js](stress.js) zet twintig koppen in Chromium met verminderde beweging. Elke batch voert vijftig rondes van twintig synchrone updates uit, rouleert de vier poses en forceert eenmaal layout. Na twintig opwarmbatches meet de proef standaard dertig seconden. Elke vijftig batches krijgt de eventloop ruimte. De test controleert de eindtoestand en na verwijderen van de koppen de verandering in het aantal JavaScript-listeners dat Chromium via CDP voor de pagina rapporteert. Een toename faalt de test. De tijden meten DOM-werk inclusief layout, zonder gegarandeerde paint per update.
 

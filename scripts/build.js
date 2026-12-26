@@ -9,8 +9,26 @@ import {
 } from "node:fs";
 import assert from "node:assert/strict";
 import { DOMParser } from "@xmldom/xmldom";
+import { visit } from "jsonc-parser";
 const get = (f) => read(f, "utf8");
-const source = JSON.parse(get("src/brand.tokens.json"));
+
+// JSON.parse bewaart alleen de laatste waarde bij dubbele sleutels.
+const rawSource = get("src/brand.tokens.json");
+const source = JSON.parse(rawSource);
+const scopes = [];
+visit(rawSource, {
+  onObjectBegin: () => {
+    scopes.push(new Set());
+  },
+  onObjectProperty(name) {
+    const keys = scopes.at(-1);
+    assert(!keys.has(name), "Dubbele sleutel: " + name);
+    keys.add(name);
+  },
+  onObjectEnd: () => {
+    scopes.pop();
+  },
+});
 const tokens = {},
   css = [],
   roles = {};
@@ -30,17 +48,23 @@ function walk(tree, prefix = "") {
         assert.match(v, /^\{palette\.\w+\}$/);
         const ref = v.slice(1, -1).replace(".", "-");
         val = tokens[ref];
-        assert.ok(val);
+        assert.ok(val, "Onbekende of cyclische paletverwijzing: " + v);
         expression = "var(--hydra-" + ref + ")";
         roles[key] = node.$description;
       } else {
         assert.equal(v.colorSpace, "srgb");
-        assert.equal(v.components.length, 3);
+        assert(
+          Array.isArray(v.components) && v.components.length === 3,
+          "Drie sRGB-componenten vereist",
+        );
         val =
           "#" +
           v.components
             .map((c) => {
-              assert(c >= 0 && c <= 1);
+              assert(
+                Number.isFinite(c) && c >= 0 && c <= 1,
+                "Ongeldige sRGB-component",
+              );
               return Math.round(c * 255)
                 .toString(16)
                 .padStart(2, "0");
@@ -54,11 +78,15 @@ function walk(tree, prefix = "") {
       expression = JSON.stringify(v);
     } else {
       assert(["dimension", "duration"].includes(type));
-      assert.equal(v.unit, type === "duration" ? "ms" : "px");
+      assert.equal(
+        v.unit,
+        type === "duration" ? "ms" : "px",
+        "Ongeldige eenheid: " + key,
+      );
       assert(Number.isFinite(v.value) && v.value >= 0);
       val = v.value + v.unit;
     }
-    assert(!(key in tokens));
+    assert(!(key in tokens), "Dubbele tokennaam: " + key);
     tokens[key] = val;
     css.push("  --hydra-" + key + ": " + (expression ?? val) + ";");
   }
@@ -87,9 +115,7 @@ write(
 write("dist/tokens.json", json(tokens));
 write(
   "dist/tokens.js",
-  "export const tokens = Object.freeze(" +
-    json(tokens) +
-    ")\n",
+  "export const tokens = Object.freeze(" + json(tokens) + ")\n",
 );
 copy("src/index.js", "dist/index.js");
 const { heads } = await import("../dist/index.js");
@@ -153,7 +179,10 @@ for (const { path } of pkg.files) {
   if (!["README.md", "package.json"].includes(path))
     copy(path, out + "/" + path);
 }
-write(out + "/" + pkg.filename.replace(/\.tgz$/, ".zip"), zipSync(archive));
+write(
+  out + "/" + pkg.filename.replace(/\.tgz$/, ".zip"),
+  zipSync(archive, { mtime: new Date(2000, 0, 1) }),
+);
 for (const file of ["index.html", "app.js"]) {
   const built = get("guide/" + file).replaceAll("{{version}}", pkg.version);
   assert(

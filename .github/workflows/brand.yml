@@ -2,12 +2,13 @@ name: Brand
 on:
   pull_request:
   push:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   verify:
+    name: Core
+    timeout-minutes: 20
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
@@ -23,16 +24,19 @@ jobs:
         with:
           name: layout-results
           path: layout-results/
-      - run: npm run test:stress
-        if: github.event_name == 'workflow_dispatch'
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: core-reports
+          path: reports/
       - run: test -z "$(git status --porcelain -- dist assets/colors.css)"
       - uses: actions/upload-pages-artifact@v5
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         with:
           path: _site/brand
   deploy:
     needs: verify
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     permissions:
       pages: write
       id-token: write

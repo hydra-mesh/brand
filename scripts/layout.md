@@ -24,3 +24,13 @@ In `layout-results/` staan de opnamen per context en de uitsneden voor de pixelc
 Iedere browser heeft een eigen referentie vanwege verschillen in letterweergave en anti-aliasing. Binnen één engine mag de afmeting twee pixels verschillen. De uitsnede kan op een fractie van een pixel beginnen. De vergelijking mag het hele beeld maximaal één pixel per as verschuiven en meet dan het overlappende oppervlak. De test faalt wanneer minstens 2% van de pixels in een RGB-kanaal meer dan 50 van de 255 niveaus afwijkt. Bij vertraagde fonts kan WebKit tijdelijk al een fout per font melden. De proef controleert daarom de laadstatus van de hele fontset en eist na vrijgave drie geladen fonts.
 
 Vernieuw na een bewuste visuele wijziging de zes Linux-referenties met `npm run test:layout -- --update`. Inspecteer de gewijzigde PNG’s en herhaal de proef zonder die optie.
+
+## Extreme afmetingen en beweging
+
+Draai na de build `node scripts/extremes.js`. Een volledige URL als eerste argument selecteert de gepubliceerde gids. De resultaten staan in `reports/extremes.json`.
+
+- [extremes.js](extremes.js) combineert de drie engines met DPR 1, 1,25, 1,5, 2 en 3. Iedere combinatie doorloopt 240, 320, 550, 768, 1360 en 3840 CSS-pixels breed met 100, 125, 150, 200, 300 en 400% tekst. De 540 combinaties controleren paginabreedte, overlopende bediening en botsingen met de status en het kopnummer.
+- Bij 1360 px doorlopen twintig gelijktijdige instanties de vier poses terwijl het toestelvak krimpt en groeit. De labels bevatten lange woorden, samengestelde tekens, emoji en teksten van rechts naar links. Voor elke tekstgrootte, DPR en browser controleert de proef de paden, cirkels, labels en toestand. Dit geeft 7.200 posecontroles met verminderde beweging.
+- Met beweging aan pauzeert de proef de echte CSS-overgang op een kwart en halverwege, meet het oor en keert de richting om. Alle twintig koppen moeten weer in de ruststand komen. De proef emuleert ook verhoogd contrast en geforceerde systeemkleuren en controleert dat de systeemeigen schakelaar actief is.
+
+DPR en mediavoorkeuren zijn geëmuleerd. Tekstvergroting gebruikt berekende CSS-lettergroottes. Deze controles meten geen fysieke beeldschermen of zoom van het besturingssysteem.

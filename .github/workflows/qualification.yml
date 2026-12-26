@@ -1,0 +1,82 @@
+name: Qualification
+on:
+  schedule:
+    - cron: '17 1 * * *'
+    - cron: '23 3 * * 6'
+    - cron: '41 5 1 * *'
+  workflow_dispatch:
+    inputs:
+      tier:
+        description: Testniveau
+        type: choice
+        required: true
+        options: [Extended, Stress, Endurance]
+permissions:
+  contents: read
+
+jobs:
+  extended:
+    if: github.event.schedule == '17 1 * * *' || inputs.tier == 'Extended'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [checks, chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Extended
+        if: matrix.suite == 'checks'
+        run: |
+          npx playwright install --with-deps chromium firefox webkit
+          npm run test:extended
+      - name: Model
+        if: matrix.suite != 'checks'
+        env:
+          BROWSER: ${{ matrix.suite }}
+          MODEL_SEED: ${{ github.run_number }}
+        run: |
+          npx playwright install --with-deps "$BROWSER"
+          node scripts/extended.js model "$BROWSER"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: extended-${{ matrix.suite }}
+          path: reports/
+
+  load:
+    if: github.event.schedule == '23 3 * * 6' || github.event.schedule == '41 5 1 * *' || inputs.tier == 'Stress' || inputs.tier == 'Endurance'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      max-parallel: 1
+      matrix:
+        block: ${{ fromJSON((github.event.schedule == '41 5 1 * *' || inputs.tier == 'Endurance') && '["endurance-1","endurance-2"]' || '["stress"]') }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Stress
+        if: matrix.block == 'stress'
+        run: npm run test:weekly
+      - name: Endurance
+        if: startsWith(matrix.block, 'endurance')
+        run: LOAD_SECONDS=14400 npm run test:endurance
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ${{ matrix.block }}
+          path: reports/
