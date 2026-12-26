@@ -86,6 +86,8 @@ function geometry() {
     "button:enabled, a[href], input:enabled, summary, textarea",
   ).map((el) => {
     const box = rect(el);
+    if (el.matches(".repo") && (box.width < 24 || box.height < 24))
+      issues.add("small header link: " + name(el));
     return {
       el,
       box,

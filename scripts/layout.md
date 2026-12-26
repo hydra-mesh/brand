@@ -38,7 +38,7 @@ DPR en mediavoorkeuren zijn geëmuleerd. Tekstvergroting gebruikt berekende CSS-
 
 ## Bediening en herstel
 
-Core controleert de [W3C-tekstafstanden](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html) en de afmetingen en tussenruimte van [aanraakdoelen](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html). Bij zichtbare knoppen, links, invoervelden en uitklapelementen kleiner dan 24 × 24 CSS-pixels controleert het script de vrije ruimte rond het middelpunt. Dit is een geometrische controle, geen volledige WCAG-beoordeling.
+Core controleert de [W3C-tekstafstanden](https://www.w3.org/WAI/WCAG22/Understanding/text-spacing.html) en de afmetingen en tussenruimte van [aanraakdoelen](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html). Bij zichtbare knoppen, links, invoervelden en uitklapelementen kleiner dan 24 × 24 CSS-pixels controleert het script de vrije ruimte rond het middelpunt. Voor de GitHub-link in de vaste kopbalk eisen we ook met vervangende lettertypen minimaal 24 × 24 CSS-pixels, omdat andere knoppen er bij het scrollen onderdoor schuiven. Dit is een geometrische controle, geen volledige WCAG-beoordeling.
 
 Voer na de build `node scripts/navigation.js` uit. De proef gebruikt touch-emulatie in drie engines en vergelijkt na terugnavigatie de schakelaars, zichtbare status en SVG. [pageshow.persisted](https://web.dev/articles/bfcache) staat in `reports/navigation.json`. Alleen bij `true` is de pagina uit de back/forward-cache hersteld. Bij een herladen document mag de browser de invoer opnieuw initialiseren.
 

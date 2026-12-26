@@ -196,6 +196,11 @@ p {
 .settings h2 {
   font-size: 44px;
 }
+.repo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
 small,
 .repo,
 summary {
