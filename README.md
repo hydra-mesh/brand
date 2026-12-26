@@ -1,99 +1,77 @@
-# Hydra Mesh · Brand library
+# Hydra Mesh Brand
 
-`@hydra-mesh/brand` geeft webapps de huisstijl van Hydra Mesh. Het pakket bevat een donker CSS-thema, lokale lettertypen, ontwerptokens en twintig interactieve drakenkoppen. Je kunt het met gewoon JavaScript of TypeScript gebruiken, ook zonder framework.
+Hydra Mesh Brand gives web apps a shared visual language for connected devices. Each device has a dragon head. Its ear shows whether the microphone is listening, and its eyes show whether a task is running. Your app supplies both states.
 
-Elke kop kan een toestel voorstellen. Aan het oor zie je of de microfoon luistert. De ogen gaan open zodra het toestel een rekentaak uitvoert. **Je app levert de toestand**, de library tekent de kop. De library schakelt zelf geen microfoon in en start geen rekentaken.
+The package includes a dark theme, three local fonts, design tokens, the Tand logo and twenty interactive SVG heads. It works with JavaScript and TypeScript and has no runtime dependencies.
 
-[Bekijk de stijlgids](https://hydra-mesh.github.io/brand/) · [Download het pakket](https://hydra-mesh.github.io/brand/#code) · [Open de voorbeeldapp](https://github.com/hydra-mesh/brand/tree/main/consumer)
+[Explore the style guide](https://hydra-mesh.github.io/brand/) · [Download a release](https://github.com/hydra-mesh/brand/releases) · [API reference](https://github.com/hydra-mesh/brand/blob/main/docs/api.md)
 
-## In een app
-
-Installeer de versie van deze handleiding vanaf de hoofdbranch. Voor een reproduceerbare installatie kun je `main` vervangen door een volledige commit-hash. De tag `v1.0.0` bevat de oorspronkelijke release en mist latere runtimecontroles.
+## Add a head
 
 ```sh
-npm install github:hydra-mesh/brand#main
+npm install github:hydra-mesh/brand#v1.1.0
 ```
 
-Zet een leeg element zoals `<div id="kop"></div>` op de pagina. Importeer het thema één keer in je app. Dit voorbeeld laadt Tand, leest de tekstkleur en laat zien hoe je dezelfde kop bijwerkt wanneer een taak begint.
+Add `<div id="head"></div>` to your page. Import the theme once. This example loads Tand with the microphone on, then updates the same head when a task starts.
 
 ```js
 import '@hydra-mesh/brand/theme.css'
-import { token, renderHead } from '@hydra-mesh/brand'
+import { renderHead, token } from '@hydra-mesh/brand'
 
-const kleur = token('ink')
-const update = await renderHead(document.querySelector('#kop'), 'tand', {
+const ink = token('ink')
+const update = await renderHead(document.querySelector('#head'), 'tand', {
   listening: true,
   computing: false
 })
 
-// Roep dit in je app aan zodra de rekentaak begint.
+// Call this when the task starts.
 update({ listening: true, computing: true })
 ```
 
-`renderHead` vervangt na het laden de inhoud van het element en geeft een synchrone functie terug voor die ene kop. Geef bij elke update beide booleans door. Vang laadfouten rond `await renderHead(...)` op met `try/catch`. Zie het [JavaScript-contract](https://github.com/hydra-mesh/brand/blob/main/scripts/fuzz.md) voor ongeldige invoer, herstel en gelijktijdige aanroepen.
+Pass both flags on every update. Catch loading failures with `try/catch` around `await renderHead(...)`. The library only displays state. It never switches on the microphone or starts a task.
 
-| Microfoon | Rekentaak | Wat je ziet |
+| Listening | Computing | Pose |
 | --- | --- | --- |
-| Uit | Geen | Oor plat, ogen dicht |
-| Luistert | Geen | Oor omhoog, ogen dicht |
-| Uit | Actief | Oor plat, ogen open |
-| Luistert | Actief | Oor omhoog, ogen open |
+| No | No | Ear down, eyes closed |
+| Yes | No | Ear up, eyes closed |
+| No | Yes | Ear down, eyes open |
+| Yes | Yes | Ear up, eyes open |
 
-Een toestel dat alleen rekenkracht aanbiedt, slaapt nog. Toon de status ook als tekst. Bij verminderde beweging verschijnt direct de eindhouding.
+A device that offers computing power but has no active task stays asleep. Display a text status alongside the head. With reduced motion enabled, the final pose appears immediately.
 
-## Thema en losse onderdelen
+For Vite, set `build.assetsInlineLimit: 0` to keep SVGs separate so the browser fetches only the heads you use. See the [TypeScript example](https://github.com/hydra-mesh/brand/tree/main/examples/consumer).
 
-| Nodig | Gebruik |
-| --- | --- |
-| Een kop of het logo | Kies een identifier uit `heads`. `svgURL('logo')` geeft een URL voor een afbeelding. `await loadSVG('loom')` geeft SVG-tekst. Beide accepteren de twintig identifiers en `'logo'`. Tand is de bron van het logo. |
-| Kleuren en maten | Gebruik bijvoorbeeld `var(--hydra-ink)` in CSS of `token('ink')` in JavaScript. Alle opgeloste waarden staan in `tokens` en in `@hydra-mesh/brand/tokens.json`. |
-| Typografie | Zet `.hydra` op de container voor Nunito Sans, `.hydra-title` op titels voor Patrick Hand en `.hydra-notes` op sessienotities voor Source Serif 4. |
-| Bediening | Gebruik `.hydra-button` op een knop en `.hydra-switch` op een gelabelde checkbox met `role="switch"`. |
-| TypeScript | Importeer de typen `Head`, `State` en `Token` uit `@hydra-mesh/brand`. |
+## Use the ZIP without a bundler
 
-Met Vite houdt `build.assetsInlineLimit: 0` de SVG’s buiten de JavaScript-bundel. Zo haalt de browser alleen de gebruikte koppen op.
-
-## Zonder bundler
-
-Zet `dist/` en `fonts/` uit de zip naast elkaar op je webserver. Plaats dit voorbeeld in een HTML-bestand naast die mappen.
+Place `dist/` and `fonts/` next to each other on your web server. Serve this HTML alongside them over HTTP or HTTPS.
 
 ```html
 <link rel="stylesheet" href="./dist/theme.css">
 <main class="hydra">
   <h1 class="hydra-title">Hydra</h1>
-  <div id="kop"></div>
-  <p>Microfoon uit · slaapt</p>
+  <div id="head"></div>
+  <p>Microphone off · sleeping</p>
 </main>
 <script type="module">
   import { renderHead } from './dist/index.js'
-  await renderHead(document.querySelector('#kop'), 'flap',
+  await renderHead(document.querySelector('#head'), 'flap',
     { listening: false, computing: false })
 </script>
 ```
 
-## Wegwijs in de repository
+## Repository guide
 
-| Map | Functie |
+| Location | Purpose |
 | --- | --- |
-| [src](https://github.com/hydra-mesh/brand/tree/main/src) | Bewerk hier de library. De twintig interactieve koppen staan in `src/heads/`. Alle tokenwaarden komen uit `src/brand.tokens.json`. |
-| [fonts](https://github.com/hydra-mesh/brand/tree/main/fonts) | De drie lettertypen van het thema met hun licenties. |
-| [dist](https://github.com/hydra-mesh/brand/tree/main/dist) | Gegenereerde JavaScript, typen, CSS, JSON en SVG’s. Deze staan in Git zodat een installatie vanaf GitHub direct werkt. |
-| [assets/colors.css](https://github.com/hydra-mesh/brand/blob/main/assets/colors.css) | Gegenereerde CSS-variabelen voor apps die alleen `@hydra-mesh/brand/assets/colors.css` importeren. Dezelfde variabelen zitten al in het thema. |
-| [guide](https://github.com/hydra-mesh/brand/tree/main/guide) en [consumer](https://github.com/hydra-mesh/brand/tree/main/consumer) | De gepubliceerde stijlgids en een aparte voorbeeldapp die het pakket installeert. |
-| [scripts](https://github.com/hydra-mesh/brand/tree/main/scripts) | Build, tests en meetmethoden. De vaste referentie `approved-tokens.json` bewaakt de goedgekeurde waarden onafhankelijk van de build. |
-| [references](https://github.com/hydra-mesh/brand/tree/main/references) | Historische schetsen, studies en experimenten. Deze bestanden gaan niet mee in het pakket. |
+| [src](https://github.com/hydra-mesh/brand/tree/main/src) | Edit the library, theme, twenty heads and DTCG token source here. |
+| [fonts](https://github.com/hydra-mesh/brand/tree/main/fonts) | Patrick Hand, Nunito Sans and Source Serif 4 with their individual licenses. |
+| [dist](https://github.com/hydra-mesh/brand/tree/main/dist) and [assets/colors.css](https://github.com/hydra-mesh/brand/blob/main/assets/colors.css) | Generated outputs committed for direct GitHub installs and the standalone CSS import. |
+| [guide](https://github.com/hydra-mesh/brand/tree/main/guide) and [examples](https://github.com/hydra-mesh/brand/tree/main/examples) | Published style guide and a separate consumer app. |
+| [scripts](https://github.com/hydra-mesh/brand/tree/main/scripts) and [tests](https://github.com/hydra-mesh/brand/tree/main/tests) | Build and verification commands, test suites and independent reference data. |
+| [docs](https://github.com/hydra-mesh/brand/tree/main/docs) | API, development, compatibility, testing, performance and release instructions. |
 
-## Onderhoud in de repo
+Start with [Contributing](https://github.com/hydra-mesh/brand/blob/main/CONTRIBUTING.md) to build the guide or change the library. See the [changelog](https://github.com/hydra-mesh/brand/blob/main/CHANGELOG.md), [security policy](https://github.com/hydra-mesh/brand/blob/main/SECURITY.md) and [original design archive](https://github.com/hydra-mesh/brand/tree/b229e93b1b0d4abc189ca8d7bb0b669104193e28/references).
 
-Gebruik Node 22.12 of nieuwer. Bouw vanuit de hoofdmap en open [de lokale stijlgids](http://localhost:3000/brand/).
+## License
 
-```sh
-npm ci
-npx playwright install --with-deps chromium firefox webkit
-npm run build
-python3 -m http.server 3000 --directory _site
-```
-
-- **Ontwerptokens** staan in [src/brand.tokens.json](src/brand.tokens.json), ook beschikbaar als `@hydra-mesh/brand/brand.tokens.json`. Rollen verwijzen naar het sRGB-palet volgens DTCG 2025.10 [Format](https://www.designtokens.org/tr/2025.10/format/) en [Color](https://www.designtokens.org/tr/2025.10/color/).
-- **Illustraties en beweging** staan in [src/heads](https://github.com/hydra-mesh/brand/tree/main/src/heads), [src/motion.css](https://github.com/hydra-mesh/brand/blob/main/src/motion.css) en [src/components.css](https://github.com/hydra-mesh/brand/blob/main/src/components.css). Behoud per kop de identifier en de groepen `ear`, `awake`, `sleep` en `jaw`. Het [ontwerparchief](https://github.com/hydra-mesh/brand/blob/main/references/README.md) beschrijft de oorspronkelijke schetsen. De lokale WOFF2-bestanden komen van Fontsource. In [fonts](fonts) staat de SIL OFL 1.1 per familie.
-- **Verificatie** begint met `npm test`. Neem wijzigingen aan de gegenereerde `dist/` en `assets/colors.css` mee in dezelfde commit. Zie de [testinstructies](https://github.com/hydra-mesh/brand/blob/main/scripts/README.md) en [vier CI-niveaus](https://github.com/hydra-mesh/brand/blob/main/scripts/qualification.md). Een geslaagde Core-run op een push naar main publiceert de gids via GitHub Pages.
+[MIT](LICENSE) © 2026 Sander van Damme. The bundled fonts retain their [SIL Open Font Licenses](https://github.com/hydra-mesh/brand/tree/main/fonts).

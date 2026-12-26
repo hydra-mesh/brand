@@ -1,15 +1,12 @@
 {
   "name": "@hydra-mesh/brand",
-  "version": "1.0.0",
+  "version": "1.1.0",
+  "description": "Hydra Mesh theme, design tokens and twenty interactive SVG dragon heads",
+  "author": "Sander van Damme",
+  "license": "MIT",
+  "homepage": "https://hydra-mesh.github.io/brand/",
+  "repository": "github:hydra-mesh/brand",
   "type": "module",
-  "files": [
-    "dist",
-    "fonts/nunito-sans-*",
-    "fonts/patrick-hand-*",
-    "fonts/source-serif-4-*",
-    "assets/colors.css",
-    "src/brand.tokens.json"
-  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -22,21 +19,30 @@
     "./brand.tokens.json": "./src/brand.tokens.json",
     "./assets/colors.css": "./assets/colors.css"
   },
+  "files": [
+    "dist",
+    "fonts",
+    "assets/colors.css",
+    "src/brand.tokens.json"
+  ],
   "scripts": {
     "build": "node scripts/build.js",
-    "test": "npm run build && git diff --exit-code -- dist assets/colors.css && publint --strict && node scripts/distribution.js && node scripts/test.js && node scripts/budgets.js && npm run test:consumer && npm run test:fuzz && node scripts/model.js && node scripts/hydra.js && npm run test:layout",
-    "test:consumer": "node scripts/consumer.js",
-    "test:fuzz": "node scripts/fuzz.js",
-    "test:layout": "node scripts/layout.js",
-    "test:stress": "node scripts/stress.js",
+    "test": "npm run build && git diff --exit-code -- dist assets/colors.css && publint --strict && node scripts/core.js",
+    "test:consumer": "node tests/package/consumer.js",
+    "test:fuzz": "node tests/api/fuzz.js",
+    "test:layout": "node tests/browser/layout.js",
+    "test:stress": "node tests/performance/stress.js",
     "test:extended": "node scripts/extended.js",
     "test:models": "node scripts/extended.js model chromium && node scripts/extended.js model firefox && node scripts/extended.js model webkit",
-    "test:load": "node scripts/load.js smoke",
-    "test:endurance": "node scripts/load.js endurance && node scripts/check-endurance.js",
-    "test:profile": "node scripts/diagnose.js",
-    "test:capacity": "node scripts/capacity.js",
-    "test:render-cost": "node scripts/render-cost.js",
-    "test:stress-full": "npm run test:stress && node scripts/load.js stress && npm run test:capacity && npm run test:render-cost"
+    "test:load": "node tests/performance/load.js smoke",
+    "test:endurance": "node tests/performance/load.js endurance && node tests/performance/check-endurance.js",
+    "test:profile": "node tests/performance/diagnose.js",
+    "test:capacity": "node tests/performance/capacity.js",
+    "test:render-cost": "node tests/performance/render-cost.js",
+    "test:stress-full": "npm run test:stress && node tests/performance/load.js stress && npm run test:capacity && npm run test:render-cost",
+    "test:api": "node tests/package/api.js",
+    "test:live": "node scripts/live.js",
+    "test:release": "node tests/package/consumer.js --release"
   },
   "devDependencies": {
     "@xmldom/xmldom": "^0.9.12",
@@ -54,8 +60,5 @@
     "vite": "^7.3.8",
     "vue": "^3.5.48",
     "webpack": "^5.114.4"
-  },
-  "description": "Hydra Mesh · Thema, design tokens en twintig interactieve drakenkoppen",
-  "homepage": "https://hydra-mesh.github.io/brand/",
-  "repository": "github:hydra-mesh/brand"
+  }
 }

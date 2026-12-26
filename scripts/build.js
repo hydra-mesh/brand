@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { zipSync } from "fflate";
 import {
@@ -12,7 +13,7 @@ import { DOMParser } from "@xmldom/xmldom";
 import { visit } from "jsonc-parser";
 const get = (f) => read(f, "utf8");
 
-// JSON.parse bewaart alleen de laatste waarde bij dubbele sleutels.
+// Reject duplicate keys before JSON.parse discards earlier values.
 const rawSource = get("src/brand.tokens.json");
 const source = JSON.parse(rawSource);
 const scopes = [];
@@ -22,7 +23,7 @@ visit(rawSource, {
   },
   onObjectProperty(name) {
     const keys = scopes.at(-1);
-    assert(!keys.has(name), "Dubbele sleutel: " + name);
+    assert(!keys.has(name), "Duplicate key: " + name);
     keys.add(name);
   },
   onObjectEnd: () => {
@@ -48,14 +49,14 @@ function walk(tree, prefix = "") {
         assert.match(v, /^\{palette\.\w+\}$/);
         const ref = v.slice(1, -1).replace(".", "-");
         val = tokens[ref];
-        assert.ok(val, "Onbekende of cyclische paletverwijzing: " + v);
+        assert.ok(val, "Unknown or circular palette reference: " + v);
         expression = "var(--hydra-" + ref + ")";
         roles[key] = node.$description;
       } else {
         assert.equal(v.colorSpace, "srgb");
         assert(
           Array.isArray(v.components) && v.components.length === 3,
-          "Drie sRGB-componenten vereist",
+          "Expected three sRGB components",
         );
         val =
           "#" +
@@ -63,7 +64,7 @@ function walk(tree, prefix = "") {
             .map((c) => {
               assert(
                 Number.isFinite(c) && c >= 0 && c <= 1,
-                "Ongeldige sRGB-component",
+                "Invalid sRGB component",
               );
               return Math.round(c * 255)
                 .toString(16)
@@ -81,12 +82,12 @@ function walk(tree, prefix = "") {
       assert.equal(
         v.unit,
         type === "duration" ? "ms" : "px",
-        "Ongeldige eenheid: " + key,
+        "Invalid unit: " + key,
       );
       assert(Number.isFinite(v.value) && v.value >= 0);
       val = v.value + v.unit;
     }
-    assert(!(key in tokens), "Dubbele tokennaam: " + key);
+    assert(!(key in tokens), "Duplicate token name: " + key);
     tokens[key] = val;
     css.push("  --hydra-" + key + ": " + (expression ?? val) + ";");
   }
@@ -97,7 +98,7 @@ const root = ":root {\n  color-scheme: dark;\n" + css.join("\n") + "\n}\n";
 mkdirSync("assets", { recursive: true });
 write(
   "assets/colors.css",
-  "/* Gegenereerd uit src/brand.tokens.json met npm run build. */\n" + root,
+  "/* Generated from src/brand.tokens.json by npm run build. */\n" + root,
 );
 for (const dir of ["dist", "_site"])
   rmSync(dir, { recursive: true, force: true });
@@ -190,7 +191,26 @@ write(
 for (const file of ["index.html", "app.js"]) {
   const built = get("guide/" + file).replaceAll("{{version}}", pkg.version);
   assert(
-    !/voorstel|voorlopig|experiment|pasproef|caveat|\{\{version/i.test(built),
+    !/proposal|provisional|experiment|fitting study|caveat|\{\{version/i.test(
+      built,
+    ),
   );
   write(out + "/" + file, built);
 }
+
+// Hash the exact downloads produced by this build, including npm metadata.
+const downloads = [pkg.filename, pkg.filename.replace(/\.tgz$/, ".zip")];
+write(
+  out + "/SHA256SUMS",
+  downloads
+    .map(
+      (file) =>
+        createHash("sha256")
+          .update(read(out + "/" + file))
+          .digest("hex") +
+        "  " +
+        file +
+        "\n",
+    )
+    .join(""),
+);

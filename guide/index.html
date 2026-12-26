@@ -1,29 +1,29 @@
 <!doctype html>
-<html lang="nl">
+<html lang="en">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Hydra Mesh · Stijlgids</title>
+  <title>Hydra Mesh · Style guide</title>
   <link rel="icon" href="./dist/logo.svg" />
   <link rel="stylesheet" href="./dist/theme.css" />
   <link rel="stylesheet" href="./style.css" />
   <header>
     <div class="wrap bar">
-      <a class="brand" href="#koppen"
-        ><img src="dist/logo.svg" alt="" />Hydra <span>Stijlgids</span></a
+      <a class="brand" href="#heads"
+        ><img src="dist/logo.svg" alt="" />Hydra <span>Style guide</span></a
       >
-      <nav aria-label="Onderdelen van de stijlgids">
-        <a href="#koppen">Koppen</a><a href="#kleuren">Kleuren</a
-        ><a href="#typografie">Typografie</a><a href="#vorm">Vorm</a
-        ><a href="#app">In de app</a><a href="#code">Library</a>
+      <nav aria-label="Style guide sections">
+        <a href="#heads">Heads</a><a href="#palette">Colors</a
+        ><a href="#typography">Typography</a><a href="#shape">Shape</a
+        ><a href="#app">In the app</a><a href="#code">Library</a>
       </nav>
       <a class="repo" href="https://github.com/hydra-mesh/brand">GitHub ↗</a>
     </div>
   </header>
   <main class="wrap">
-    <section id="koppen">
+    <section id="heads">
       <div class="row">
-        <h1>Drakenkoppen</h1>
-        <a download href="dist/logo.svg">Logo downloaden ↓</a>
+        <h1>Dragon heads</h1>
+        <a download href="dist/logo.svg">Download logo ↓</a>
       </div>
       <div class="stage">
         <div class="paper">
@@ -53,7 +53,7 @@
           <p id="trait"></p>
           <p id="head-error" role="alert" hidden></p>
           <label
-            >Microfoon
+            >Microphone
             <input
               type="checkbox"
               role="switch"
@@ -62,7 +62,7 @@
               checked
           /></label>
           <label
-            >Rekentaak
+            >Compute task
             <input
               type="checkbox"
               role="switch"
@@ -73,130 +73,129 @@
           <a class="primary hydra-button" id="download" download
             ><svg width="20" height="20" viewBox="0 0 24 24">
               <path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5" /></svg
-            >SVG downloaden</a
+            >Download SVG</a
           >
         </div>
       </div>
       <div id="gallery"></div>
       <details>
-        <summary>Hoe lees je de houding van een kop?</summary>
+        <summary>What does each pose mean?</summary>
         <p>
-          Het oor gaat één keer omhoog zodra de microfoon luistert en blijft
-          daar tot de opname stopt. De ogen gaan alleen open tijdens een
-          rekentaak. Een slapende kop met het oor omhoog luistert dus wel.
+          The ear rises when the microphone starts listening and stays up until
+          recording stops. The eyes open only while a task is running. A
+          sleeping dragon can still be listening.
         </p>
         <p>
-          Bij verminderde beweging zie je direct de eindhouding. Het logo toont
-          Tand altijd wakker, zonder toestelstatus.
+          With reduced motion, the head goes straight to its final pose. The
+          logo always shows Tand awake, independent of device activity.
         </p>
       </details>
     </section>
-    <section id="kleuren">
-      <h2>Kleuren</h2>
+    <section id="palette">
+      <h2>Colors</h2>
       <p>
-        Donker palet · WCAG-contrast op achtergrond en paneel. Voor gewone tekst
-        is 4,5 vereist, voor grote tekst en bediening 3. Kies een naam of waarde
-        om te kopiëren.
+        Contrast ratios compare each color with the background and panel. WCAG
+        AA requires 4.5:1 for regular text and 3:1 for large text and control
+        boundaries. Select a name or value to copy it.
       </p>
       <div id="colors"></div>
       <p id="ratio"></p>
     </section>
-    <section id="typografie">
-      <h2>Typografie</h2>
+    <section id="typography">
+      <h2>Typography</h2>
       <p>
-        Patrick Hand geeft het woordmerk en de titels hun handschrift. Source
-        Serif 4 draagt de lange sessienotities. Knoppen, labels en navigatie
-        gebruiken Nunito Sans.
+        Patrick Hand gives the wordmark and headings their handwritten look.
+        Session notes use Source Serif 4. Buttons, labels and navigation use
+        Nunito Sans.
       </p>
       <div class="box sample">
         <div class="brand"><img src="dist/logo.svg" alt="" />Hydra</div>
         <div class="row">
-          <h3 class="hydra-title">De verdronken toren</h3>
-          <button class="pause">Pauzeren</button>
+          <h3 class="hydra-title">The Drowned Tower</h3>
+          <button class="pause">Pause</button>
         </div>
         <div class="notes hydra-notes"></div>
       </div>
     </section>
-    <section id="vorm">
-      <h2>Afstanden en lijnen</h2>
+    <section id="shape">
+      <h2>Spacing and strokes</h2>
       <p>
-        De maten hieronder staan op ware grootte. Gebruik Tab om de groene
-        focusrand te beoordelen.
+        These samples show actual sizes. Press Tab to check the green focus
+        outline.
       </p>
       <div class="box measures"></div>
     </section>
     <section id="app">
-      <h2>In de app</h2>
+      <h2>In the app</h2>
       <p>
-        Bewerk het verslag, bekijk een bestand of verander de status van je
-        toestel. Alles blijft in dit tabblad. De microfoon wordt niet
-        ingeschakeld.
+        Edit the notes, open a file or change the device status. Changes stay in
+        this tab. The demo never turns on your microphone.
       </p>
       <div class="box">
         <div class="tabs links">
-          <button aria-pressed="true">Sessie</button
-          ><button aria-pressed="false">Bestanden</button
-          ><button aria-pressed="false">Toestellen</button>
+          <button aria-pressed="true">Session</button
+          ><button aria-pressed="false">Files</button
+          ><button aria-pressed="false">Devices</button>
         </div>
         <article>
           <div class="row">
-            <h3 class="hydra-title">De verdronken toren</h3>
-            <button class="pause">Starten</button>
+            <h3 class="hydra-title">The Drowned Tower</h3>
+            <button class="pause">Start</button>
           </div>
           <textarea
             class="notes hydra-notes"
-            aria-label="Sessieverslag"
+            aria-label="Session notes"
             rows="9"
           ></textarea>
         </article>
         <article hidden>
           <div class="row">
-            <h3>Bestanden</h3>
-            <button class="primary hydra-button" id="add">Toevoegen</button
+            <h3>Files</h3>
+            <button class="primary hydra-button" id="add">Add</button
             ><input id="files" type="file" multiple hidden />
           </div>
           <div id="list">
-            <a href="haven.svg" class="file"
-              ><img alt="" src="haven.svg" />Kaart van de haven.svg</a
+            <a href="harbor.svg" class="file"
+              ><img alt="" src="harbor.svg" />Harbor map.svg</a
             >
-            <a href="brief.txt" class="file"
+            <a href="letter.txt" class="file"
               ><svg viewBox="0 0 32 32">
                 <path d="M6 2h13l7 7v21H6ZM18 3v8h7M11 16h10m-10 5h10" /></svg
-              >Brief van Mira.txt</a
+              >Letter from Mira.txt</a
             >
-            <a href="archief.txt" class="file"
+            <a href="archive.txt" class="file"
               ><svg viewBox="0 0 32 32">
                 <path
                   d="M14 10l5-5a6 6 0 0 1 9 9l-6 6m-4 2-5 5a6 6 0 0 1-9-9l6-6m0 10 12-12"
                 /></svg
-              >Stadsarchief</a
+              >City archives</a
             >
           </div>
         </article>
         <article hidden>
-          <h3>Mijn toestel</h3>
+          <h3>My device</h3>
           <div class="device">
             <div id="mine"></div>
             <div>
-              Tafellaptop<br /><small id="activity" role="status"></small>
+              Table laptop<br /><small id="activity" role="status"></small>
             </div>
           </div>
           <label
-            >Microfoon delen<input
+            >Share microphone<input
               type="checkbox"
               role="switch"
               class="hydra-switch"
               id="share"
           /></label>
           <label
-            >Rekenkracht delen<input
+            >Share computing power<input
               type="checkbox"
               role="switch"
               class="hydra-switch"
               id="power"
           /></label>
           <label
-            >Rekentaak uitvoeren<input
+            >Run task<input
               type="checkbox"
               role="switch"
               class="hydra-switch"
@@ -212,40 +211,39 @@
         <small class="version">v{{version}}</small>
       </div>
       <p>
-        Gebruik het thema in je app of download de complete set met het logo,
-        twintig SVG-koppen, drie lettertypen met licenties, design tokens en de
-        JavaScript- en TypeScript-bestanden.
+        Download the theme, logo, twenty SVG heads, three fonts and their
+        licenses, design tokens, JavaScript and TypeScript declarations.
       </p>
       <div class="links downloads">
         <a
           download
           class="primary hydra-button"
           href="hydra-mesh-brand-{{version}}.zip"
-          >Library downloaden ↓</a
+          >Download library ↓</a
         >
-        <a download href="dist/theme.css">Thema · CSS</a>
+        <a download href="dist/theme.css">Theme · CSS</a>
         <a download href="dist/tokens.json">Tokens · JSON</a>
-        <a download href="src/brand.tokens.json">Bron · DTCG</a>
-        <a download href="hydra-mesh-brand-{{version}}.tgz">npm-pakket</a>
+        <a download href="src/brand.tokens.json">Source · DTCG</a>
+        <a download href="hydra-mesh-brand-{{version}}.tgz">npm package</a>
+        <a download href="SHA256SUMS">SHA-256 checksums</a>
       </div>
-      <h3>In je app</h3>
+      <h3>In your app</h3>
       <p>
-        Installeer het pakket en importeer het thema één keer. Gebruik in Vite
-        <code>build.assetsInlineLimit: 0</code> om SVG’s apart te laden. De
-        klassen in het HTML-voorbeeld passen het thema toe op de titel, de
-        schakelaar en de knop.
+        Install the package and import the theme once. In Vite, set
+        <code>build.assetsInlineLimit: 0</code> to load SVGs separately. The
+        HTML example applies the theme to a heading, switch and button.
       </p>
       <div id="examples"></div>
-      <h3>Zonder bundler</h3>
+      <h3>Without a bundler</h3>
       <p>
-        Kopieer de mappen <code>dist/</code> en <code>fonts/</code> uit de zip
-        naast elkaar naar je webserver. Of gebruik de bestanden direct vanaf
+        Place <code>dist/</code> and <code>fonts/</code> from the ZIP side by
+        side on your web server. You can also try the example directly from
         GitHub Pages.
       </p>
       <div id="browser"></div>
       <p>
         <a href="https://github.com/hydra-mesh/brand#readme"
-          >Documentatie en API ↗</a
+          >Documentation and API ↗</a
         >
       </p>
     </section>

@@ -11,32 +11,158 @@ jobs:
     timeout-minutes: 20
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 22
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm test
-      - uses: actions/upload-artifact@v7
+      - run: npm audit --omit=dev --audit-level=high
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: layout-results
           path: layout-results/
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
           name: core-reports
           path: reports/
       - run: test -z "$(git status --porcelain -- dist assets/colors.css)"
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: distribution
+          path: |
+            _site/brand/*.tgz
+            _site/brand/*.zip
+            _site/brand/SHA256SUMS
+          if-no-files-found: error
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         with:
           path: _site/brand
+
+  extended:
+    if: github.event.head_commit != null
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [checks, chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Verify the Node 24 package
+        if: matrix.suite == 'checks'
+        run: |
+          npm run test:api
+          node tests/package/distribution.js
+      - name: Extended
+        if: matrix.suite == 'checks'
+        run: |
+          npx playwright install --with-deps chromium firefox webkit
+          npm run test:consumer
+          npm run test:extended
+      - name: Model
+        if: matrix.suite != 'checks'
+        env:
+          BROWSER: ${{ matrix.suite }}
+          MODEL_SEED: ${{ github.run_number }}
+        run: |
+          npx playwright install --with-deps "$BROWSER"
+          node scripts/extended.js model "$BROWSER"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: extended-${{ matrix.suite }}
+          path: reports/
+
+  load:
+    if: contains(github.event.head_commit.message, '[stress]') || contains(github.event.head_commit.message, '[endurance]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      max-parallel: 1
+      matrix:
+        block: ${{ fromJSON(contains(github.event.head_commit.message, '[endurance]') && '["endurance-1","endurance-2"]' || '["stress"]') }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Stress
+        if: matrix.block == 'stress'
+        run: npm run test:stress-full
+      - name: Endurance
+        if: startsWith(matrix.block, 'endurance')
+        run: LOAD_SECONDS=14400 npm run test:endurance
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: ${{ matrix.block }}
+          path: reports/
+
+  release:
+    name: Publish versioned downloads
+    needs: [verify, extended]
+    if: github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release v')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: distribution
+          path: release
+      - name: Validate the release commit and artifacts
+        run: |
+          version=$(jq -er '.version | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))' package.json)
+          test "$(git log -1 --format=%s)" = "Release v$version"
+          awk -v version="$version" '/^## / { if (capture) exit; capture = ($2 == version); next } capture' CHANGELOG.md > notes.md
+          grep -q '[[:alnum:]]' notes.md
+          cd release
+          sha256sum --check SHA256SUMS
+          test "$(tar -xOf "hydra-mesh-brand-$version.tgz" package/package.json | jq -r .version)" = "$version"
+          test "$(unzip -p "hydra-mesh-brand-$version.zip" package.json | jq -r .version)" = "$version"
+          echo "TAG=v$version" >> "$GITHUB_ENV"
+      - name: Create a release at the verified commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$TAG" --jq 'length')" = 0
+          gh release create "$TAG" release/*.zip release/*.tgz release/SHA256SUMS \
+            --target "$GITHUB_SHA" --title "Hydra Mesh Brand $TAG" --notes-file notes.md
+
   deploy:
-    needs: verify
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: [verify, extended, release]
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' &&
+      needs.verify.result == 'success' && needs.extended.result == 'success' &&
+      (needs.release.result == 'success' || needs.release.result == 'skipped')
     permissions:
       pages: write
       id-token: write
@@ -46,5 +172,5 @@ jobs:
     concurrency: pages
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/deploy-pages@v5
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
         id: deployment

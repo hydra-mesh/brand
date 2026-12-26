@@ -59,51 +59,51 @@
   "background": {
     "$type": "color",
     "$value": "{palette.charcoal}",
-    "$description": "App-achtergrond"
+    "$description": "App background"
   },
   "surface": {
     "$type": "color",
     "$value": "{palette.wood}",
-    "$description": "Panelen en tekstvelden"
+    "$description": "Panels and text fields"
   },
   "ink": {
     "$type": "color",
     "$value": "{palette.parchment}",
-    "$description": "Primaire tekst"
+    "$description": "Primary text"
   },
   "ink-secondary": {
     "$type": "color",
     "$value": "{palette.ash}",
-    "$description": "Secundaire tekst"
+    "$description": "Secondary text"
   },
   "dragon": {
     "$type": "color",
     "$value": "{palette.parchment}",
-    "$description": "Drakenlijnen"
+    "$description": "Dragon outlines"
   },
   "active": {
     "$type": "color",
     "$value": "{palette.moss}",
-    "$description": "Actieve navigatie en status"
+    "$description": "Active navigation and status"
   },
   "focus": {
     "$type": "color",
     "$value": "{palette.moss}",
-    "$description": "Toetsenbordfocus"
+    "$description": "Keyboard focus"
   },
   "control": {
     "$type": "color",
     "$value": "{palette.moss}",
-    "$description": "Primaire bediening"
+    "$description": "Primary controls"
   },
   "on-control": {
     "$type": "color",
     "$value": "{palette.charcoal}",
-    "$description": "Tekst op bediening"
+    "$description": "Control text"
   },
   "font": {
     "$type": "fontFamily",
-    "$description": "Patrick Hand voor titels, Source Serif 4 voor notities en Nunito Sans voor bediening.",
+    "$description": "Patrick Hand for titles, Source Serif 4 for notes and Nunito Sans for controls.",
     "title": {
       "$value": "Patrick Hand"
     },
@@ -116,7 +116,7 @@
   },
   "size": {
     "$type": "dimension",
-    "$description": "Lettergrootte per rol",
+    "$description": "Font size by role",
     "title": {
       "$value": {
         "value": 36,
@@ -138,7 +138,7 @@
   },
   "space": {
     "$type": "dimension",
-    "$description": "Afstanden tussen elementen",
+    "$description": "Space between elements",
     "xs": {
       "$value": {
         "value": 4,
@@ -172,7 +172,7 @@
   },
   "line": {
     "$type": "dimension",
-    "$description": "Lijndikte voor randen, iconen en de actieve tab",
+    "$description": "Stroke widths for borders, icons and active tabs",
     "thin": {
       "$value": {
         "value": 1,
@@ -194,7 +194,7 @@
   },
   "radius": {
     "$type": "dimension",
-    "$description": "Afronding van panelen en bediening",
+    "$description": "Corner radii for panels and controls",
     "panel": {
       "$value": {
         "value": 20,
@@ -210,7 +210,7 @@
   },
   "motion": {
     "$type": "duration",
-    "$description": "Duur van oor-, schakelaar- en oogbewegingen",
+    "$description": "Ear, switch and eye animation durations",
     "ear": {
       "$value": {
         "value": 280,

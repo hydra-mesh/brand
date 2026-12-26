@@ -1,0 +1,8 @@
+export type Token = keyof typeof tokens
+export declare function token<K extends Token>(key: K): typeof tokens[K]
+export declare const heads: readonly ["flap","tand","loom","snuf","prik","snor","dop","kroon","spikkel","haak","krul","sik","knop","kam","schep","flits","kieuw","punt","plooi","lok"]
+export type Head = typeof heads[number]
+export type State = {listening:boolean, computing:boolean}
+export declare function svgURL(id:Head|'logo'):URL
+export declare function loadSVG(id:Head|'logo'):Promise<string>
+export declare function renderHead(host:Element,id:Head,state:State):Promise<(next:State)=>void>

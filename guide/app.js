@@ -3,26 +3,26 @@ const $ = (q) => document.querySelector(q),
   all = (q) => [...document.querySelectorAll(q)];
 const title = (s) => s[0].toUpperCase() + s.slice(1);
 const traits = [
-  "Losse hangtong",
-  "Overbeet · De tweede kop is het logo.",
-  "Krom hoorntje en zware oogleden",
-  "Lange neus",
-  "Twee slagtandjes",
-  "Hangsnor",
-  "Stompe snuit",
-  "Drie hoorntjes",
-  "Sproeten op de wang",
-  "Scheve hoektand",
-  "Spiraalhoorn",
-  "Puntig sikje",
-  "Bolle knopneus",
-  "Golvende kuif",
-  "Lepelvormige onderkaak",
-  "Bliksemhoorn",
-  "Waaiervin op de wang",
-  "Driehoekige neushoorn",
-  "Dubbele kin met kuiltjes",
-  "Voorlok over de snuit",
+  "Dangling tongue",
+  "Overbite · Tand is also the logo.",
+  "Curved horn and heavy eyelids",
+  "Long nose",
+  "Two small tusks",
+  "Drooping mustache",
+  "Blunt snout",
+  "Three horns",
+  "Freckled cheek",
+  "Crooked fang",
+  "Spiral horn",
+  "Pointed goatee",
+  "Round button nose",
+  "Wavy crest",
+  "Spoon-shaped lower jaw",
+  "Lightning bolt horn",
+  "Fan-shaped cheek fin",
+  "Triangular nose horn",
+  "Dimpled double chin",
+  "Forelock over the snout",
 ];
 function navigation() {
   const offset =
@@ -57,9 +57,9 @@ const state = () => ({
   computing: $("#task").checked,
 });
 const describe = (s) =>
-  (s.listening ? "Luistert" : "Microfoon uit") +
+  (s.listening ? "Listening" : "Microphone off") +
   " · " +
-  (s.computing ? "rekent" : "slaapt");
+  (s.computing ? "computing" : "sleeping");
 let update, selected;
 function refresh() {
   update?.(state());
@@ -76,7 +76,7 @@ async function select(id, i) {
   } catch {
     if (selected !== request) return;
     const warning = $("#head-error");
-    warning.textContent = title(id) + " kon niet laden. Kies de kop opnieuw.";
+    warning.textContent = title(id) + " could not load. Select the head again.";
     warning.hidden = false;
     return;
   }
@@ -105,9 +105,9 @@ function clip(b, value) {
   b.onclick = async () => {
     try {
       await navigator.clipboard.writeText(value);
-      $("#message").textContent = "Gekopieerd";
+      $("#message").textContent = "Copied";
     } catch {
-      prompt("Kopieer deze tekst", value);
+      prompt("Copy this text", value);
       return;
     }
     clearTimeout(timer);
@@ -130,13 +130,9 @@ function lum(hex) {
 function contrast(a, b) {
   const x = lum(token(a)),
     y = lum(token(b));
-  return (
-    ((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05))
-      .toFixed(2)
-      .replace(".", ",") + ":1"
-  );
+  return ((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)).toFixed(2) + ":1";
 }
-/** Houd de andere voorbeelden bruikbaar als een afzonderlijke download mislukt. */
+/** Keep the other examples usable after an individual download fails. */
 function retry(host, message, load) {
   const button = document.createElement("button");
   button.textContent = message;
@@ -163,9 +159,9 @@ async function loadColors() {
           typeof desc !== "string" || !/^#[0-9A-F]{6}$/i.test(token(key)),
       )
     )
-      throw Error("Ongeldige kleurrollen");
+      throw Error("Invalid color roles");
   } catch {
-    retry($("#colors"), "Kleuren opnieuw laden", loadColors);
+    retry($("#colors"), "Retry colors", loadColors);
     return;
   }
   $("#colors").replaceChildren();
@@ -173,7 +169,7 @@ async function loadColors() {
     const div = document.createElement("div"),
       css = "--hydra-" + key;
     div.className = "swatch";
-    div.innerHTML = `<div style="background:var(${css})"></div><div><button title="Kopieer variabele">${css}</button><button title="Kopieer waarde">${token(key)}</button><p></p><small>Achtergrond ${contrast(key, "background")}<br>Paneel ${contrast(key, "surface")}</small></div>`;
+    div.innerHTML = `<div style="background:var(${css})"></div><div><button title="Copy variable">${css}</button><button title="Copy value">${token(key)}</button><p></p><small>Background ${contrast(key, "background")}<br>Panel ${contrast(key, "surface")}</small></div>`;
     div.querySelector("p").textContent = desc;
     clip(div.querySelector("button"), css);
     clip(div.querySelector("button+button"), token(key));
@@ -182,11 +178,11 @@ async function loadColors() {
 }
 await loadColors();
 $("#ratio").textContent =
-  "Knoptekst op mosgroen " +
+  "Button text on moss green " +
   contrast("on-control", "control") +
-  ". Paneel en achtergrond verschillen weinig. Gebruik voor invoervelden ook een zichtbare rand.";
+  ". The panel and background have low contrast. Give inputs a visible border.";
 const notes =
-  "Bij eb verschijnt de ingang van de toren. Mira houdt de sleutel tegen het licht.\n\nOdo herkent het teken op de deur. Het staat ook op de kaart die ze in de haven vonden. Achter de stenen klinkt het ruisen van de zee.\n\n“Wacht,” fluistert Mira. “Wie heeft hier een kaars aangestoken?”";
+  "At low tide the entrance to the tower appears. Mira holds the key up to the light.\n\nOdo recognizes the mark on the door. It was on the map they found in the harbor. Behind the stones they can hear the sea.\n\n“Wait,” whispers Mira. “Who lit that candle?”";
 all(".notes").forEach((el) => (el.textContent = notes));
 function choices(selector, fn) {
   const buttons = all(selector + " button");
@@ -207,8 +203,7 @@ choices(".tabs", (i) =>
 all(".pause").forEach(
   (b) =>
     (b.onclick = () =>
-      (b.textContent =
-        b.textContent === "Pauzeren" ? "Hervatten" : "Pauzeren")),
+      (b.textContent = b.textContent === "Pause" ? "Resume" : "Pause")),
 );
 for (const [key, v] of Object.entries(tokens)) {
   if (/^(space|line|radius)-/.test(key))
@@ -246,7 +241,7 @@ async function loadDevice() {
       computing: false,
     });
   } catch {
-    retry($("#mine"), "Tand opnieuw laden", loadDevice);
+    retry($("#mine"), "Retry Tand", loadDevice);
   }
   simulate();
 }
@@ -257,15 +252,15 @@ function simulate() {
   const s = { listening: $("#share").checked, computing: $("#job").checked };
   device?.(s);
   $("#activity").textContent =
-    describe(s) + (enabled && !s.computing ? " · beschikbaar" : "");
+    describe(s) + (enabled && !s.computing ? " · available" : "");
 }
 all("article label input").forEach((el) => (el.onchange = simulate));
 await loadDevice();
 function exampleBlock(target, example, subject) {
   const el = document.createElement("div");
-  el.innerHTML = "<pre></pre><button>Kopieer</button>";
+  el.innerHTML = "<pre></pre><button>Copy</button>";
   el.firstChild.textContent = example;
-  el.lastChild.setAttribute("aria-label", "Kopieer " + subject);
+  el.lastChild.setAttribute("aria-label", "Copy " + subject);
   clip(el.lastChild, example);
   $(target).append(el);
 }
@@ -276,18 +271,18 @@ const examples = [
   "body { background: var(--hydra-background); color: var(--hydra-ink); }",
   `<main class="hydra">
   <h1 class="hydra-title">Hydra</h1>
-  <div id="kop"></div>
-  <label>Microfoon <input class="hydra-switch" type="checkbox" role="switch"></label>
-  <button class="hydra-button">Starten</button>
+  <div id="head"></div>
+  <label>Microphone <input class="hydra-switch" type="checkbox" role="switch"></label>
+  <button class="hydra-button">Start</button>
 </main>`,
   `import { renderHead } from '@hydra-mesh/brand'
-const update = await renderHead(document.querySelector('#kop'), 'tand',
+const update = await renderHead(document.querySelector('#head'), 'tand',
   { listening: true, computing: false })
 update({ listening: true, computing: true })`,
 ];
 const subjects = [
-  "installatieopdracht",
-  "tokenimport",
+  "install command",
+  "token import",
   "CSS",
   "HTML",
   "JavaScript",
@@ -298,13 +293,13 @@ examples.forEach((example, i) =>
 exampleBlock(
   "#browser",
   `<link rel="stylesheet" href="https://hydra-mesh.github.io/brand/dist/theme.css">
-<div id="kop"></div>
+<div id="head"></div>
 <script type="module">
   import { renderHead } from 'https://hydra-mesh.github.io/brand/dist/index.js'
-  await renderHead(document.querySelector('#kop'), 'tand',
+  await renderHead(document.querySelector('#head'), 'tand',
     { listening: true, computing: false })
 </script>`,
-  "browservoorbeeld",
+  "browser example",
 );
 
 await document.fonts.ready;

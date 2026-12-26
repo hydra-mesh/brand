@@ -1,7 +1,7 @@
 import { tokens } from "./tokens.js";
 export { tokens };
 
-/** Geeft de opgeloste waarde of undefined bij een onbekende sleutel. */
+/** Return the resolved token value or undefined for unknown keys. */
 export function token(key) {
   return typeof key === "string" && Object.hasOwn(tokens, key)
     ? tokens[key]
@@ -32,25 +32,25 @@ export const heads = Object.freeze([
 ]);
 function checkHead(id, caller) {
   if (!heads.includes(id))
-    throw new RangeError(caller + "(): kies een kop uit heads");
+    throw new RangeError(caller + "(): choose a head from heads");
 }
 
-/** Geeft de URL voor een kop of het logo zonder het bestand op te halen. */
+/** Resolve a head or logo URL without fetching the file. */
 export function svgURL(id) {
   if (id === "logo") return new URL("./logo.svg", import.meta.url);
   checkHead(id, "svgURL");
   return new URL(`./heads/${id}.svg`, import.meta.url);
 }
 
-/** Haalt één bestand op en koppelt de fout aan de publieke aanroep. */
+/** Load one asset and keep the public function name in any error. */
 async function readAsset(id, caller) {
   try {
     const res = await fetch(svgURL(id));
     if (!res.ok) throw Error("HTTP " + res.status);
     const text = await res.text();
     if (!text.startsWith("<svg") || !text.trimEnd().endsWith("</svg>"))
-      throw Error("onvolledige SVG");
-    // Ook loadSVG zonder browser-DOM blijft bruikbaar met een fetch-adapter.
+      throw Error("incomplete SVG");
+    // A fetch adapter can also supply SVG text outside the browser.
     if (typeof DOMParser === "undefined") return { text };
     const svg = new DOMParser().parseFromString(
       text,
@@ -63,41 +63,41 @@ async function readAsset(id, caller) {
       Boolean(svg.querySelector('[data-part="ear"]')) !== (id !== "logo") ||
       svg.querySelector("parsererror")
     )
-      throw Error("onjuiste SVG");
+      throw Error("unexpected SVG");
     return { text, svg };
   } catch (cause) {
-    const reason = cause instanceof Error ? cause.message : "onbekende fout";
-    throw new Error(`${caller}(): laden van ${id} mislukt (${reason})`, {
+    const reason = cause instanceof Error ? cause.message : "unknown error";
+    throw new Error(`${caller}(): could not load ${id} (${reason})`, {
       cause,
     });
   }
 }
 
-/** Geeft de tekst van één SVG. Vang laadfouten op met await en try/catch. */
+/** Return SVG text. Catch loading failures with await and try/catch. */
 export async function loadSVG(id) {
   if (id !== "logo") checkHead(id, "loadSVG");
   return (await readAsset(id, "loadSVG")).text;
 }
 
-/** Lees beide waarden precies één keer, vóór een fetch of DOM-wijziging. */
+/** Read both fields once before fetching or mutating the DOM. */
 function readState(state, caller) {
   const { listening, computing } = state ?? {};
   if (typeof listening !== "boolean" || typeof computing !== "boolean")
     throw new TypeError(
-      caller + "(): listening en computing moeten booleans zijn",
+      caller + "(): listening and computing must be booleans",
     );
   return { listening, computing };
 }
 
 const pending = new WeakMap();
 
-/** Vervangt de inhoud van host en geeft een updater voor alleen deze SVG. */
+/** Replace the host contents and return an updater scoped to this SVG. */
 export async function renderHead(host, id, state) {
-  // Accepteer ook een los element of een element uit een ander venster.
+  // Accept detached elements and elements from other windows.
   try {
     Element.prototype.hasAttribute.call(host, "id");
   } catch {
-    throw new TypeError("renderHead(): host moet een DOM-element zijn");
+    throw new TypeError("renderHead(): host must be a DOM element");
   }
   checkHead(id, "renderHead");
   const initial = readState(state, "renderHead");
@@ -107,13 +107,13 @@ export async function renderHead(host, id, state) {
   svg.style.color = "var(--hydra-dragon, currentColor)";
 
   const labels = [
-    id + ", microfoon uit, slaapt",
-    id + ", luistert, slaapt",
-    id + ", microfoon uit, rekent",
-    id + ", luistert, rekent",
+    id + ", microphone off, sleeping",
+    id + ", listening, sleeping",
+    id + ", microphone off, computing",
+    id + ", listening, computing",
   ];
 
-  /** Werkt beide toestanden en het toegankelijke label synchroon bij. */
+  /** Synchronously update both flags and the accessible name. */
   function update(next) {
     const { listening, computing } = readState(next, "update");
     svg.setAttribute("data-listening", String(listening));
