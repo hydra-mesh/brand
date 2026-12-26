@@ -24,6 +24,9 @@ if (process.argv[2] === "model") {
   for (const BROWSER of engines) run("chaos", { BROWSER });
   for (const script of [
     "navigation",
+    "resume",
+    "motion-diff",
+    "retention",
     "mutations",
     "integrations",
     "accessibility",

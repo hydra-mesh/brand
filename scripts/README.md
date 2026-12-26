@@ -17,11 +17,21 @@ node scripts/test.js https://hydra-mesh.github.io/brand/
 node scripts/hydra.js https://hydra-mesh.github.io/brand/
 ```
 
-Zie [vier testniveaus](qualification.md) voor de planning, meetmethode, prestatiegrenzen en rapporten.
+## Welke proef heb je nodig?
 
-Zie ook het [profiel van 1.000 koppen](profile.md) en de [aanvullende browserproeven](layout.md#bediening-en-herstel).
+| Vraag | Handleiding |
+| --- | --- |
+| Wat draait bij een commit en waar staan de rapporten? | [Vier testniveaus](qualification.md) |
+| Blijft de bediening bruikbaar na laadfouten of terugnavigatie? | [Browserproeven](layout.md#bediening-en-herstel) en [toegankelijkheid](accessibility.md) |
+| Blijft de pose correct na een tabwissel of bevriezing? | [Hervatten in Chromium](resume.md) |
+| Zijn de tussenbeelden in drie browsers gelijk aan de referentie? | [Beweging vergelijken](motion-diff.md) |
+| Werkt het pakket in andere apps? | [Frameworks en bundlers](integrations.md) |
+| Blijven verwijderde koppen of updatefuncties in het geheugen? | [Heap-snapshots en DOM-wissels](retention.md) |
+| Wat kost het tekenen van een kop? | [Doorvoer bij 1.000 koppen](profile.md) en [kosten per onderdeel](render-cost.md) |
+| Wat gebeurt er met een tragere CPU of 10.000 koppen? | [Capaciteit en herstel](capacity.md) |
+| Hoe controleer ik een volledige achtuursproef? | [Stress en Endurance](qualification.md#stress-en-endurance) |
 
-## Duurproef
+## Batchmeting
 
 Start na de build `npm run test:stress` of gebruik bijvoorbeeld `STRESS_SECONDS=120 npm run test:stress`. De workflow **Qualification** draait de standaardproef in de stap **Stress**.
 

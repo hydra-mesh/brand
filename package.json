@@ -32,9 +32,11 @@
     "test:extended": "node scripts/extended.js",
     "test:models": "node scripts/extended.js model chromium && node scripts/extended.js model firefox && node scripts/extended.js model webkit",
     "test:load": "node scripts/load.js smoke",
-    "test:endurance": "node scripts/load.js endurance",
+    "test:endurance": "node scripts/load.js endurance && node scripts/check-endurance.js",
     "test:profile": "node scripts/diagnose.js",
-    "test:stress-full": "npm run test:stress && node scripts/load.js stress"
+    "test:capacity": "node scripts/capacity.js",
+    "test:render-cost": "node scripts/render-cost.js",
+    "test:stress-full": "npm run test:stress && node scripts/load.js stress && npm run test:capacity && npm run test:render-cost"
   },
   "devDependencies": {
     "@xmldom/xmldom": "^0.9.12",
