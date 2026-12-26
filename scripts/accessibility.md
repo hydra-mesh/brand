@@ -6,7 +6,7 @@ Draai na de [installatie](../README.md#onderhoud-in-de-repo) en `npm run build` 
 
 - **Toetsenbord**. De proef volgt alle zichtbare tabstops in de sessieweergave in DOM-volgorde en controleert focus, rand en zichtbaarheid. Enter en spatie kiezen een kop, openen uitleg, bedienen de sessie en kopiëren voorbeelden naar een testklembord. De proef typt in het sessieveld, opent de bestandskiezer, keert met Shift+Tab terug en bedient de drie toestelschakelaars.
 - **Betekenis**. Rol, naam en ingedrukte of aangevinkte toestand moeten met de gekozen bediening overeenkomen. Een zichtbare status meldt luisteren, beschikbaarheid en rekenen onafhankelijk van kleur en animatie.
-- **Contrast**. Voorgrond, secundaire tekst en actieve tekst tegen paneel en achtergrond moeten ten minste 4,5 op 1 halen, evenals de knoptekst tegen de knop. Voor focusrand, bediening en drakenlijn geldt 3 op 1. Het rapport bevat alle dertien ongeronde sRGB-verhoudingen. Het onderscheid tussen paneel en pagina dient niet als herkenning van een bediening.
+- **Contrast**. Voorgrond, secundaire tekst en actieve tekst tegen paneel en achtergrond moeten ten minste 4,5 op 1 halen, evenals de knoptekst tegen de knop. Voor focusrand, bediening en drakenlijn geldt 3 op 1. Het rapport bevat alle dertien ongeronde sRGB-verhoudingen. Bij het kopnummer, de status en de maatvoorbeelden controleert de proef bovendien de berekende tekstkleur en de effen paneelachtergrond. Zo blijven ook de letters boven het stippatroon leesbaar. Het onderscheid tussen paneel en pagina dient niet als herkenning van een bediening.
 
 ## Handmatig met een schermlezer
 

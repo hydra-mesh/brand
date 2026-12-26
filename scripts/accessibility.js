@@ -205,6 +205,35 @@ try {
       await page.goto(process.argv[2] || base + "/brand/");
       await page.waitForSelector("#examples button");
       await page.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
+      // Axe kan het patroon op de bovenliggende .paper niet altijd beoordelen.
+      // Controleer ook de feitelijk toegepaste paren, inclusief de maatvoorbeelden.
+      const wrongColors = await page.evaluate((tokens) => {
+        const sample = document.createElement("span");
+        const rgb = (key) => {
+          sample.style.color = tokens[key];
+          return sample.style.color;
+        };
+        const wrong = [];
+        for (const [selector, foreground, background] of [
+          ["#number", "ink-secondary", "#number"],
+          ["#status", "active", "#status"],
+          [".measures code, .measures span", "ink", ".measures"],
+        ]) {
+          const elements = document.querySelectorAll(selector);
+          if (!elements.length) wrong.push(selector);
+          for (const el of elements) {
+            const panel = getComputedStyle(el.closest(background));
+            if (
+              getComputedStyle(el).color !== rgb(foreground) ||
+              panel.backgroundColor !== rgb("surface") ||
+              panel.backgroundImage !== "none"
+            )
+              wrong.push(el.outerHTML.slice(0, 100));
+          }
+        }
+        return wrong;
+      }, tokens);
+      assert.deepEqual(wrongColors, []);
       await audit(page, "session", result);
       await keyboard(page, result);
       console.log(

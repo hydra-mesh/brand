@@ -176,6 +176,7 @@ p {
   pointer-events: none;
 }
 #number {
+  background: var(--panel);
   justify-self: start;
   margin: 20px 24px 0;
   font: 14px monospace;
