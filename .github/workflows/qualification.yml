@@ -1,22 +1,13 @@
 name: Qualification
 on:
-  schedule:
-    - cron: '17 1 * * *'
-    - cron: '23 3 * * 6'
-    - cron: '41 5 1 * *'
-  workflow_dispatch:
-    inputs:
-      tier:
-        description: Testniveau
-        type: choice
-        required: true
-        options: [Extended, Stress, Endurance]
+  push:
+    branches: ['**']
 permissions:
   contents: read
 
 jobs:
   extended:
-    if: github.event.schedule == '17 1 * * *' || inputs.tier == 'Extended'
+    if: github.event.head_commit != null
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
@@ -53,13 +44,13 @@ jobs:
           path: reports/
 
   load:
-    if: github.event.schedule == '23 3 * * 6' || github.event.schedule == '41 5 1 * *' || inputs.tier == 'Stress' || inputs.tier == 'Endurance'
+    if: contains(github.event.head_commit.message, '[stress]') || contains(github.event.head_commit.message, '[endurance]')
     runs-on: ubuntu-24.04
     timeout-minutes: 340
     strategy:
       max-parallel: 1
       matrix:
-        block: ${{ fromJSON((github.event.schedule == '41 5 1 * *' || inputs.tier == 'Endurance') && '["endurance-1","endurance-2"]' || '["stress"]') }}
+        block: ${{ fromJSON(contains(github.event.head_commit.message, '[endurance]') && '["endurance-1","endurance-2"]' || '["stress"]') }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -71,7 +62,7 @@ jobs:
       - run: npm run build
       - name: Stress
         if: matrix.block == 'stress'
-        run: npm run test:weekly
+        run: npm run test:stress-full
       - name: Endurance
         if: startsWith(matrix.block, 'endurance')
         run: LOAD_SECONDS=14400 npm run test:endurance

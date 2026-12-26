@@ -1,6 +1,6 @@
 # De library testen
 
-Volg de [installatie](../README.md#onderhoud-in-de-repo) en voer `npm test` uit. De eerste fout beëindigt de run met een foutcode. Dezelfde opdracht draait in **Brand → Core** op pull requests en pushes. Alleen een geslaagde controle op main kan de gids publiceren.
+Volg de [installatie](../README.md#onderhoud-in-de-repo) en voer `npm test` uit. De eerste fout beëindigt de run met een foutcode. Dezelfde opdracht draait in **Brand → Core** bij een push van commits naar een branch. Alleen een geslaagde controle op main kan de gids publiceren.
 
 | Proef | Slaagcriterium |
 | --- | --- |
@@ -8,7 +8,7 @@ Volg de [installatie](../README.md#onderhoud-in-de-repo) en voer `npm test` uit.
 | [Consumer](consumer.md) | Eén aangevraagde kop, juiste toestand en consistente exports na een geïsoleerde bronwijziging. |
 | [Fuzztests](fuzz.md) | Het model en alle DOM-instanties blijven gelijk, inclusief na fouten en omgekeerde laadvolgorde. |
 | [Hydra](hydra.js) | Twintig instanties doorlopen alle vier combinaties met en zonder beweging. Een luisterende slapende kop houdt het oor omhoog en de ogen dicht. Tand levert het logo. Eén bewerkbaar veld behoudt alinea’s, miniaturen laden en de twee deelschakelaars werken onafhankelijk van elkaar. Alleen een actieve taak opent de ogen. |
-| [Layout](layout.md) | Beide pagina’s blijven bruikbaar in zes contexten in elk van de drie browsers. |
+| [Layout](layout.md) | Beide pagina’s blijven bruikbaar in zeven contexten in elk van de drie browsers. |
 
 Test na publicatie de downloads en daarna de schermen en poses in de drie browsers met onderstaande opdrachten vanuit dezelfde revisie.
 
@@ -19,9 +19,11 @@ node scripts/hydra.js https://hydra-mesh.github.io/brand/
 
 Zie [vier testniveaus](qualification.md) voor de planning, meetmethode, prestatiegrenzen en rapporten.
 
+Zie ook het [profiel van 1.000 koppen](profile.md) en de [aanvullende browserproeven](layout.md#bediening-en-herstel).
+
 ## Duurproef
 
-Start na de build `npm run test:stress` of gebruik bijvoorbeeld `STRESS_SECONDS=120 npm run test:stress`. De wekelijkse workflow **Qualification** draait de standaardproef in de stap **Stress**.
+Start na de build `npm run test:stress` of gebruik bijvoorbeeld `STRESS_SECONDS=120 npm run test:stress`. De workflow **Qualification** draait de standaardproef in de stap **Stress**.
 
 [stress.js](stress.js) zet twintig koppen in Chromium met verminderde beweging. Elke batch voert vijftig rondes van twintig synchrone updates uit, rouleert de vier poses en forceert eenmaal layout. Na twintig opwarmbatches meet de proef standaard dertig seconden. Elke vijftig batches krijgt de eventloop ruimte. De test controleert de eindtoestand en na verwijderen van de koppen de verandering in het aantal JavaScript-listeners dat Chromium via CDP voor de pagina rapporteert. Een toename faalt de test. De tijden meten DOM-werk inclusief layout, zonder gegarandeerde paint per update.
 

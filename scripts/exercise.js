@@ -143,6 +143,25 @@ export async function exercise({ seed, steps }) {
       await rejects(renderHead(target, "tand", off), "renderHead", TypeError);
     for (const i of hosts.keys()) await render(i, "tand", off);
     verify();
+    // Een directe update, ook met dezelfde waarden, blijft volledig waarneembaar.
+    const observer = new MutationObserver(() => {});
+    observer.observe(model[0].svg, { attributes: true });
+    try {
+      for (const next of [off, on, off]) {
+        model[0].update(next);
+        model[0].state = next;
+        verify();
+        check(
+          observer
+            .takeRecords()
+            .map((r) => r.attributeName)
+            .join(",") === "data-listening,data-computing,aria-label",
+          "attribute changes",
+        );
+      }
+    } finally {
+      observer.disconnect();
+    }
     for (const state of [null, { listening: true, computing: 0 }]) {
       const before = snapshot();
       throws(() => model[0].update(state), "update", TypeError);

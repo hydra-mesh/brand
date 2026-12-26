@@ -230,6 +230,9 @@ button:where(:not(.hydra-button)) {
 .primary:hover {
   color: var(--hydra-on-control);
 }
+#download:not([href]) {
+  display: none;
+}
 #download {
   display: flex;
   margin-top: 18px;

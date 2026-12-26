@@ -23,6 +23,7 @@ if (process.argv[2] === "model") {
   assert(!process.argv[2]);
   for (const BROWSER of engines) run("chaos", { BROWSER });
   for (const script of [
+    "navigation",
     "mutations",
     "integrations",
     "accessibility",

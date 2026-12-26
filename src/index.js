@@ -106,18 +106,21 @@ export async function renderHead(host, id, state) {
   const { svg } = await readAsset(id, "renderHead");
   svg.style.color = "var(--hydra-dragon, currentColor)";
 
+  const labels = [
+    id + ", microfoon uit, slaapt",
+    id + ", luistert, slaapt",
+    id + ", microfoon uit, rekent",
+    id + ", luistert, rekent",
+  ];
+
   /** Werkt beide toestanden en het toegankelijke label synchroon bij. */
   function update(next) {
     const { listening, computing } = readState(next, "update");
-    svg.dataset.listening = String(listening);
-    svg.dataset.computing = String(computing);
+    svg.setAttribute("data-listening", String(listening));
+    svg.setAttribute("data-computing", String(computing));
     svg.setAttribute(
       "aria-label",
-      [
-        id,
-        listening ? "luistert" : "microfoon uit",
-        computing ? "rekent" : "slaapt",
-      ].join(", "),
+      labels[Number(listening) + 2 * Number(computing)],
     );
   }
   update(initial);

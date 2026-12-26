@@ -7,6 +7,7 @@ const cases = [
   { name: "desktop" },
   { name: "mobile", width: 320, reducedMotion: "reduce" },
   { name: "text", enlarge: true },
+  { name: "spacing", width: 320, spacing: true },
   { name: "container", container: 320 },
   { name: "delay", width: 375, fonts: "delay" },
   { name: "failure", width: 375, fonts: "failure" },
@@ -80,6 +81,31 @@ function geometry() {
       )
         issues.add("cropped focus: " + name(el));
   }
+  // WCAG 2.5.8: kleine doelen mogen elkaar ook via de vrije ruimte niet raken.
+  const targets = all(
+    "button:enabled, a[href], input:enabled, summary, textarea",
+  ).map((el) => {
+    const box = rect(el);
+    return {
+      el,
+      box,
+      x: box.left + box.width / 2,
+      y: box.top + box.height / 2,
+      small: box.width < 24 || box.height < 24,
+    };
+  });
+  for (const a of targets.filter((t) => t.small)) {
+    for (const b of targets) {
+      if (a === b) continue;
+      const dx = Math.max(0, b.box.left - a.x, a.x - b.box.right);
+      const dy = Math.max(0, b.box.top - a.y, a.y - b.box.bottom);
+      if (
+        Math.hypot(dx, dy) < 12 ||
+        (b.small && Math.hypot(a.x - b.x, a.y - b.y) < 24)
+      )
+        issues.add("target: " + name(a.el) + " / " + name(b.el));
+    }
+  }
   document.activeElement.blur();
   return [...issues];
 }
@@ -132,7 +158,8 @@ async function snapshot(page, target, id) {
               Math.abs(a[i] - b[j]) > 50 ||
               Math.abs(a[i + 1] - b[j + 1]) > 50 ||
               Math.abs(a[i + 2] - b[j + 2]) > 50
-            ) changed++;
+            )
+              changed++;
           }
         return changed / ((width - Math.abs(dx)) * (height - Math.abs(dy)));
       }
@@ -173,6 +200,13 @@ async function check(browser, app, options) {
   try {
     await page.goto(base + "/" + app + "/", { waitUntil: "commit" });
     await page.waitForSelector(guide ? "#examples button" : "aside svg");
+    if (options.spacing)
+      await page.addStyleTag({
+        content: `
+      body, body * {line-height:1.5 !important;letter-spacing:0.12em !important;word-spacing:0.16em !important}
+      p {margin-bottom:2em !important}
+    `,
+      });
     await page.evaluate(({ container, enlarge, fonts }) => {
       if (container)
         document.querySelector("main.wrap, body.hydra").style.width =

@@ -67,10 +67,21 @@ function refresh() {
 }
 $("#mic").onchange = $("#task").onchange = refresh;
 async function select(id, i) {
-  selected = id;
+  const request = Symbol();
+  selected = request;
   const temp = document.createElement("div");
-  const next = await renderHead(temp, id, state());
-  if (selected !== id) return;
+  let next;
+  try {
+    next = await renderHead(temp, id, state());
+  } catch {
+    if (selected !== request) return;
+    const warning = $("#head-error");
+    warning.textContent = title(id) + " kon niet laden. Kies de kop opnieuw.";
+    warning.hidden = false;
+    return;
+  }
+  if (selected !== request) return;
+  $("#head-error").hidden = true;
   $("#portrait").replaceChildren(temp.firstChild);
   update = next;
   refresh();
@@ -125,16 +136,51 @@ function contrast(a, b) {
       .replace(".", ",") + ":1"
   );
 }
-const roles = await (await fetch("roles.json")).json();
-for (const [key, desc] of Object.entries(roles)) {
-  const div = document.createElement("div"),
-    css = "--hydra-" + key;
-  div.className = "swatch";
-  div.innerHTML = `<div style="background:var(${css})"></div><div><button title="Kopieer variabele">${css}</button><button title="Kopieer waarde">${token(key)}</button><p>${desc}</p><small>Achtergrond ${contrast(key, "background")}<br>Paneel ${contrast(key, "surface")}</small></div>`;
-  clip(div.querySelector("button"), css);
-  clip(div.querySelector("button+button"), token(key));
-  $("#colors").append(div);
+/** Houd de andere voorbeelden bruikbaar als een afzonderlijke download mislukt. */
+function retry(host, message, load) {
+  const button = document.createElement("button");
+  button.textContent = message;
+  button.onclick = () => {
+    button.disabled = true;
+    load();
+  };
+  host.replaceChildren(button);
 }
+
+async function loadColors() {
+  let roles;
+  try {
+    const response = await fetch("roles.json");
+    if (!response.ok) throw Error(response.statusText);
+    roles = await response.json();
+    if (
+      !roles ||
+      typeof roles !== "object" ||
+      Array.isArray(roles) ||
+      !Object.keys(roles).length ||
+      Object.entries(roles).some(
+        ([key, desc]) =>
+          typeof desc !== "string" || !/^#[0-9A-F]{6}$/i.test(token(key)),
+      )
+    )
+      throw Error("Ongeldige kleurrollen");
+  } catch {
+    retry($("#colors"), "Kleuren opnieuw laden", loadColors);
+    return;
+  }
+  $("#colors").replaceChildren();
+  for (const [key, desc] of Object.entries(roles)) {
+    const div = document.createElement("div"),
+      css = "--hydra-" + key;
+    div.className = "swatch";
+    div.innerHTML = `<div style="background:var(${css})"></div><div><button title="Kopieer variabele">${css}</button><button title="Kopieer waarde">${token(key)}</button><p></p><small>Achtergrond ${contrast(key, "background")}<br>Paneel ${contrast(key, "surface")}</small></div>`;
+    div.querySelector("p").textContent = desc;
+    clip(div.querySelector("button"), css);
+    clip(div.querySelector("button+button"), token(key));
+    $("#colors").append(div);
+  }
+}
+await loadColors();
 $("#ratio").textContent =
   "Knoptekst op mosgroen " +
   contrast("on-control", "control") +
@@ -192,21 +238,29 @@ $("#files").onchange = (e) => {
   }
   e.target.value = "";
 };
-const device = await renderHead($("#mine"), "tand", {
-  listening: false,
-  computing: false,
-});
+let device;
+async function loadDevice() {
+  try {
+    device = await renderHead($("#mine"), "tand", {
+      listening: false,
+      computing: false,
+    });
+  } catch {
+    retry($("#mine"), "Tand opnieuw laden", loadDevice);
+  }
+  simulate();
+}
 function simulate() {
   const enabled = $("#power").checked;
   $("#job").disabled = !enabled;
   if (!enabled) $("#job").checked = false;
   const s = { listening: $("#share").checked, computing: $("#job").checked };
-  device(s);
+  device?.(s);
   $("#activity").textContent =
     describe(s) + (enabled && !s.computing ? " · beschikbaar" : "");
 }
 all("article label input").forEach((el) => (el.onchange = simulate));
-simulate();
+await loadDevice();
 function exampleBlock(target, example, subject) {
   const el = document.createElement("div");
   el.innerHTML = "<pre></pre><button>Kopieer</button>";

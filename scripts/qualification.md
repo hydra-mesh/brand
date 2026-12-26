@@ -1,26 +1,28 @@
 # Vier testniveaus
 
-Installeer met `npm ci`, `npx playwright install --with-deps chromium firefox webkit` en `npm run build`. Gebruik Node 22.12 of nieuwer, Git en tar. Voor de integratieproef is de tag `v1.0.0` nodig. Alle tijdstippen hieronder zijn UTC.
+Installeer met `npm ci`, `npx playwright install --with-deps chromium firefox webkit` en `npm run build`. Gebruik Node 22.12 of nieuwer, Git en tar. Voor de integratieproef is de tag `v1.0.0` nodig. Alleen pushes van commits naar branches starten CI. Er zijn geen tijdschema’s of aparte triggers voor pull requests en tags.
 
 | Niveau | Wanneer | Lokaal na de build |
 | --- | --- | --- |
-| Core | Iedere push, pull request en handmatig via **Brand** | `npm test` |
-| Extended | Dagelijks 01.17 | `npm run test:extended` en `npm run test:models` |
-| Stress | Zaterdag 03.23 | `npm run test:weekly` |
-| Endurance | De eerste van elke maand 05.41 en handmatig vóór een grote release | `npm run test:endurance` |
+| Core | Iedere commitpush | `npm test` |
+| Extended | Iedere commitpush | `npm run test:extended` en `npm run test:models` |
+| Stress | Met `[stress]` in het laatste commitbericht | `npm run test:stress-full` |
+| Endurance | Met `[endurance]` in het laatste commitbericht | `npm run test:endurance` |
 
-Kies voor de laatste drie niveaus [Qualification → Run workflow](https://github.com/hydra-mesh/brand/actions/workflows/qualification.yml) en selecteer het niveau. Alleen Core op een push naar main publiceert de gids. De andere runs bouwen zelf hun testmateriaal en hebben alleen leestoegang.
+De [Qualification-workflow](https://github.com/hydra-mesh/brand/actions/workflows/qualification.yml) leest het laatste commitbericht van de push. Gebruik hoogstens één markering. Bij beide heeft Endurance voorrang. Alleen Core op een push naar main publiceert de gids. De andere runs bouwen zelf hun testmateriaal en hebben alleen leestoegang.
 
 ## Core en distributie
 
-Zie het [overzicht van de bestaande tests](README.md). [distribution.js](distribution.js) vergelijkt de bestanden in npm en ZIP met de bron en bouwt in een tijdelijke map opnieuw met een andere tijdzone. Beide archieven moeten byte voor byte overeenkomen. De ZIP krijgt daarom een vaste datum. Acht ongeldige DTCG-varianten moeten gericht falen, waaronder een zelfverwijzing, dubbele JSON-sleutels en botsende afgeplatte namen. De bron verwacht het palet vóór de rollen.
+Zie het [overzicht van de bestaande tests](README.md). [publint](https://publint.dev/docs/) controleert in strikte modus het verpakte pakket op problemen met publicatie en module-resolutie. [distribution.js](distribution.js) vergelijkt de bestanden in npm en ZIP met de bron en bouwt in een tijdelijke map opnieuw met een andere tijdzone. Beide archieven moeten byte voor byte overeenkomen. De ZIP krijgt daarom een vaste datum. Acht ongeldige DTCG-varianten moeten gericht falen, waaronder een zelfverwijzing, dubbele JSON-sleutels en botsende afgeplatte namen. De bron verwacht het palet vóór de rollen.
 
 [approved-tokens.json](approved-tokens.json) bevat de goedgekeurde waarden van 522157c. Pas deze onafhankelijke momentopname uitsluitend aan na goedkeuring van een bewuste merkwijziging. De build genereert haar nooit. De [consumerproef](consumer.md) controleert de doorwerking van een tijdelijke kleurwijziging afzonderlijk.
 
 ## Extended
 
-- [Netwerk, mutaties en model](fuzz.md). Naast de vaste Core-seeds gebruikt de nachtelijke proef het runnummer als basis-seed voor tien reeksen van 100.000 acties per browser. Hiermee draaien dezelfde miljoen handelingen in drie engines. Herhaal met bijvoorbeeld `MODEL_SEED=1 node scripts/extended.js model firefox`. Gebruik `MODEL_STEPS=100` voor een korte lokale run van alle tien reeksen.
+- [Netwerk, mutaties en model](fuzz.md). Naast de vaste Core-seeds gebruikt de uitgebreide proef het runnummer als basis-seed voor tien reeksen van 100.000 acties per browser. Hiermee draaien dezelfde miljoen handelingen in drie engines. Herhaal met bijvoorbeeld `MODEL_SEED=1 node scripts/extended.js model firefox`. Gebruik `MODEL_STEPS=100` voor een korte lokale run van alle tien reeksen.
 - [Frameworks en bundlers](integrations.md), [geometrie en beweging](layout.md) en [toegankelijkheid](accessibility.md). Controleer de open axe-bevindingen en voer de beschreven schermlezerproeven apart uit.
+
+Ook [terugnavigatie, aanraakbediening en herstel bij laadfouten](layout.md#bediening-en-herstel) draaien in Extended.
 
 ## Stress en Endurance
 
